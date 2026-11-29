@@ -1,0 +1,19 @@
+declare integer globalValue = 42;
+
+function integer base() {
+    $ Ошибка 308: Объявление имени в локальной области при существовании такого же в глобальной
+    declare integer globalValue = 10; 
+
+    declare string text = "Hello";
+    declare integer num = 5;
+
+    $ Ошибка 310: Несовпадение типов при присваивании (строку нельзя присвоить числу)
+    num = text; 
+
+    $ Ошибка 306: Использование переменной 'shadowVar' до ее официального объявления
+    log(shadowVar);
+    declare integer shadowVar = 20;
+
+    $ Ошибка 311: Несовпадение типа при возврате (base должна возвращать integer, а не string)
+    back "Done"; 
+}

@@ -1,0 +1,5 @@
+function integer base() {
+	declare integer a = 0;
+	declare uns integer a = 2;
+	back 0;
+}

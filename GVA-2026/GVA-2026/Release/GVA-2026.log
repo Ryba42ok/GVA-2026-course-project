@@ -1,0 +1,27 @@
+﻿  Error.cpp
+  FST.cpp
+  GRB.cpp
+  GVA-2026.cpp
+  In.cpp
+  IT.cpp
+  Lex.cpp
+E:\study\curs_project\SE\GVA-2026\GVA-2026\Lex.cpp(397,109): warning C4566: символ, представленный универсальным именем символа "\u00B8", невозможно представить в текущей кодовой странице (1251)
+E:\study\curs_project\SE\GVA-2026\GVA-2026\Lex.cpp(397,133): warning C4566: символ, представленный универсальным именем символа "\u00A8", невозможно представить в текущей кодовой странице (1251)
+E:\study\curs_project\SE\GVA-2026\GVA-2026\Lex.cpp(414,109): warning C4566: символ, представленный универсальным именем символа "\u00B8", невозможно представить в текущей кодовой странице (1251)
+E:\study\curs_project\SE\GVA-2026\GVA-2026\Lex.cpp(414,133): warning C4566: символ, представленный универсальным именем символа "\u00A8", невозможно представить в текущей кодовой странице (1251)
+E:\study\curs_project\SE\GVA-2026\GVA-2026\Lex.cpp(857,12): warning C4002: слишком много аргументов для вызова макроса, подобного функции, "ERROR_THROW"
+  Log.cpp
+  LT.cpp
+  MFST.cpp
+E:\study\curs_project\SE\GVA-2026\GVA-2026\MFST.cpp(223,66): warning C4267: =: преобразование из "size_t" в "short"; возможна потеря данных
+  Out.cpp
+  Parm.cpp
+  PolishNotation.cpp
+E:\study\curs_project\SE\GVA-2026\GVA-2026\PolishNotation.cpp(109,21): warning C4018: <: несоответствие типов со знаком и без знака
+  stdafx.cpp
+  Создание кода
+  Previous IPDB not found, fall back to full compilation.
+E:\study\curs_project\SE\GVA-2026\GVA-2026\Lex.cpp(1086): warning C4172: возвращаемый адрес локальной переменной или временного : result
+  All 507 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Создание кода завершено
+  GVA-2026.vcxproj -> E:\study\curs_project\SE\GVA-2026\Release\GVA-2026.exe

@@ -1,0 +1,11 @@
+.vs/
+*.ipch
+*.aps
+*.ncb
+*.opensdf
+*.sdf
+<<<<<<< HEAD
+*.cache
+=======
+*.cache
+>>>>>>> 54176705361700c19d11d0e2d5a3c73176d2f1b5

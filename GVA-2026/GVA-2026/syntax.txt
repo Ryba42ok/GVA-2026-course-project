@@ -1,0 +1,42 @@
+Шаг :Правило             Входная лента                 Стек                
+0   : S->fti(F){rE;}S     futi(){dti=-l;rl;}ftb(){d     S$                  
+0   : SAVESTATE           
+0   :                     futi(){dti=-l;rl;}ftb(){d     fti(F){rE;}S$       
+1   :                     uti(){dti=-l;rl;}ftb(){dt     ti(F){rE;}S$        
+2   : TS_NOK/NS_NORULECHAIN
+2   : RESSTATE            
+2   :                     futi(){dti=-l;rl;}ftb(){d     S$                  
+3   : S->fti(F){NrE;}S    futi(){dti=-l;rl;}ftb(){d     S$                  
+3   : SAVESTATE           
+3   :                     futi(){dti=-l;rl;}ftb(){d     fti(F){NrE;}S$      
+4   :                     uti(){dti=-l;rl;}ftb(){dt     ti(F){NrE;}S$       
+5   : TS_NOK/NS_NORULECHAIN
+5   : RESSTATE            
+5   :                     futi(){dti=-l;rl;}ftb(){d     S$                  
+6   : S->fti(){rE;}S      futi(){dti=-l;rl;}ftb(){d     S$                  
+6   : SAVESTATE           
+6   :                     futi(){dti=-l;rl;}ftb(){d     fti(){rE;}S$        
+7   :                     uti(){dti=-l;rl;}ftb(){dt     ti(){rE;}S$         
+8   : TS_NOK/NS_NORULECHAIN
+8   : RESSTATE            
+8   :                     futi(){dti=-l;rl;}ftb(){d     S$                  
+9   : S->fti(){NrE;}S     futi(){dti=-l;rl;}ftb(){d     S$                  
+9   : SAVESTATE           
+9   :                     futi(){dti=-l;rl;}ftb(){d     fti(){NrE;}S$       
+10  :                     uti(){dti=-l;rl;}ftb(){dt     ti(){NrE;}S$        
+11  : TS_NOK/NS_NORULECHAIN
+11  : RESSTATE            
+11  :                     futi(){dti=-l;rl;}ftb(){d     S$                  
+12  : S->ftb(){NrE;}      futi(){dti=-l;rl;}ftb(){d     S$                  
+12  : SAVESTATE           
+12  :                     futi(){dti=-l;rl;}ftb(){d     ftb(){NrE;}$        
+13  :                     uti(){dti=-l;rl;}ftb(){dt     tb(){NrE;}$         
+14  : TS_NOK/NS_NORULECHAIN
+14  : RESSTATE            
+14  :                     futi(){dti=-l;rl;}ftb(){d     S$                  
+15  : TNS_NORULECHAIN/NS_NORULE
+16  : ------>NS_NORULE    
+----------------------------------------------
+680: строка 1, Неопределенная ошибка
+680: строка 1, Неопределенная ошибка
+680: строка 1, Неопределенная ошибка

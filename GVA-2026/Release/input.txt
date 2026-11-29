@@ -1,0 +1,17 @@
+function integer base() { 
+
+
+	
+
+ 
+
+declare uns integer mask = 0o755;
+	
+	
+
+declare string name = "Volodya";
+declare string greeting = "Hello, " + name;
+logLine(greeting);
+
+back 0;
+}
