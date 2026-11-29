@@ -7,7 +7,7 @@ function uns integer func()
 function integer base() { 
 $declare string today = date();
 declare string now = time();
-	
+		
 	declare string	 name;
 	tell(name);
 	hello(name);
@@ -76,7 +76,7 @@ declare uns integer mask = -0o17777777777;
 	
 	
 
-declare string name = "Volodya";
+declare string namea = "Volodya";
 declare string greeting = "Hello, " + name;
 logLine(greeting);
 

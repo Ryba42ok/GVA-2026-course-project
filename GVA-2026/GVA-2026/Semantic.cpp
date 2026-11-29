@@ -6,6 +6,7 @@
 
 bool SemanticCheck(Lexer::LEX& tables)
 {
+	int braceDepth = 0;
 	bool sem_ok = true;
 
 	int baseCount = 0;
@@ -71,18 +72,14 @@ bool SemanticCheck(Lexer::LEX& tables)
 
 			}
 		}
-		/*case LEX_ID: {
-			if (ent.idxTI == TI_NULLIDX)
+		case LEX_LEFTBRACE:
+		{
+			if (inFunction)
 			{
-				sem_ok = false;
-				throw ERROR_THROW_IN(406, ent.sn, 0);
+				braceDepth++; // Углубляемся внутрь функции/блока
 			}
-			IT::IDTYPE type = it.table[lt.table[i].idxTI].idtype;
-			IT::IDDATATYPE datatype = it.table[lt.table[i].idxTI].iddatatype;
-
-
 			break;
-		}*/
+		}
 		case LEX_FUNC:
 		{
 			int idIndx = i + 2;
@@ -93,9 +90,9 @@ bool SemanticCheck(Lexer::LEX& tables)
 				idIndx = i + 3;
 			}
 
-			if (i + 2 < lt.size && lt.table[i + 2].lexema == LEX_TYPE && lt.table[i + 2].idxTI != TI_NULLIDX)
+			if (idIndx < lt.size && lt.table[idIndx - 1].lexema == LEX_TYPE && lt.table[idIndx - 1].idxTI != TI_NULLIDX)
 			{
-				funcType = it.table[lt.table[i + 2].idxTI].iddatatype;
+				funcType = it.table[lt.table[idIndx].idxTI].iddatatype;
 			}
 
 			if (idIndx < lt.size && lt.table[idIndx].lexema == LEX_ID && lt.table[idIndx].idxTI != TI_NULLIDX)
@@ -127,11 +124,20 @@ bool SemanticCheck(Lexer::LEX& tables)
 				throw ERROR_THROW_IN(412, lt.table[i].sn, 0);
 			}
 
-			if (i + 2 < lt.size && lt.table[i + 2].idxTI != TI_NULLIDX)
+			if (i + 2 < lt.size && lt.table[i + 1].idxTI != TI_NULLIDX)
 			{
-				IT::IDDATATYPE retType = it.table[lt.table[i + 2].idxTI].iddatatype;
+				IT::IDDATATYPE retType = it.table[lt.table[i + 1].idxTI].iddatatype;
 				if (retType != currentFuncType)
 				{
+					if (currentFuncType == IT::IDDATATYPE::UNSINT && retType == IT::IDDATATYPE::INT)
+					{
+						int val = it.table[lt.table[i+1].idxTI].value.vint;
+						if (val < 0)
+						{
+							throw ERROR_THROW_IN(411, lt.table[i].sn, 0);
+						}
+						break;
+					}
 					sem_ok = false;
 					throw ERROR_THROW_IN(411, lt.table[i].sn, 0);
 				}
@@ -142,8 +148,14 @@ bool SemanticCheck(Lexer::LEX& tables)
 		{
 			if (inFunction)
 			{
-				inFunction = false;
-				currentLocals.clear();
+				braceDepth--;
+
+				// Функция завершилась ТОЛЬКО если закрылась самая внешняя скобка
+				if (braceDepth == 0)
+				{
+					inFunction = false;
+					currentLocals.clear();
+				}
 			}
 			break;
 		}
@@ -164,6 +176,15 @@ bool SemanticCheck(Lexer::LEX& tables)
 						IT::IDDATATYPE rightType = it.table[lt.table[k].idxTI].iddatatype;
 						if (leftType != rightType)
 						{
+							if (leftType == IT::IDDATATYPE::UNSINT && rightType == IT::IDDATATYPE::INT)
+							{
+								int val = it.table[lt.table[i + 1].idxTI].value.vint;
+								if (val < 0)
+								{
+									throw ERROR_THROW_IN(411, lt.table[i].sn, 0);
+								}
+								break;
+							}
 							throw ERROR_THROW_IN(410, lt.table[k].sn, 0);
 						}
 					}
@@ -182,5 +203,6 @@ bool SemanticCheck(Lexer::LEX& tables)
 		throw ERROR_THROW_IN(401, 0, 0); // подставьте ваш код отсутствия base()
 	}
 
+	std::cout << "Без ошибок";
 	return false;
 }

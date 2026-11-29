@@ -869,12 +869,6 @@ namespace Lexer {
 						else if (hasCallParen) {
 							entr.idtype = IT::F;
 						}
-						cout << "id=" << fullId
-							<< " isVarDecl=" << isVarDecl
-							<< " prev1=" << (lt.size >= 1 ? LT::GetEntry(lt, lt.size - 1).lexema : '?')
-							<< " prev2=" << (lt.size >= 2 ? LT::GetEntry(lt, lt.size - 2).lexema : '?')
-							<< " LEX_STRING=" << (char)LEX_TYPE
-							<< " LEX_INTEGER=" << (char)LEX_TYPE << endl;
 						IT::Add(it, entr);
 						index = it.size - 1;
 					}

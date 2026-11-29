@@ -126,13 +126,20 @@ namespace GRB {
 			NS('S'), TS('$'),
 			9,
 			Rule(NS('S'), 600,
-				13,
+				15,
 				// с параметрами (как было)
 				Rule::Chain(12, TS('f'), TS('t'), TS('i'), TS('('), NS('F'), TS(')'), TS('{'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
 				Rule::Chain(13, TS('f'), TS('t'), TS('i'), TS('('), NS('F'), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
+
+				Rule::Chain(13, TS('f'), TS('u'), TS('t'), TS('i'), TS('('), NS('F'), TS(')'), TS('{'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
+				Rule::Chain(14, TS('f'), TS('u'), TS('t'), TS('i'), TS('('), NS('F'), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
 				// без параметров
 				Rule::Chain(11, TS('f'), TS('t'), TS('i'), TS('('), TS(')'), TS('{'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
 				Rule::Chain(12, TS('f'), TS('t'), TS('i'), TS('('), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
+
+				Rule::Chain(12, TS('f'), TS('u'), TS('t'), TS('i'), TS('('), TS(')'), TS('{'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
+				Rule::Chain(13, TS('f'), TS('u'), TS('t'), TS('i'), TS('('), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
+
 				Rule::Chain(11, TS('f'), TS('t'), TS('b'), TS('('), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}')),
 
 				Rule::Chain(5, TS('d'), TS('t'), TS('i'), TS(';'), NS('S')),

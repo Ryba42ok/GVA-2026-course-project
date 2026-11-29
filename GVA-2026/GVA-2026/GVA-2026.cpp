@@ -5,7 +5,7 @@ using namespace std;
 
 int _tmain(int argc, _TCHAR* argv[])
 {
-	setlocale(LC_ALL, "rus");
+	setlocale(LC_ALL, ".1251");
 
 	Log::LOG log = Log::INITLOG;
 	out::OUT out = out::INITOUT;
@@ -26,19 +26,28 @@ int _tmain(int argc, _TCHAR* argv[])
 
 		
 
-		std::freopen("syntax.txt", "w", stdout);
+		
 
 		MFST_TRACE_START;  // заголовок трассировки
 
 		MFST::Mfst mfst(lex, GRB::getGreibach());  // создаём автомат
-		mfst.start();                               // запускаем синтаксический анализ
+		
 
+		
+
+		std::ofstream syntaxLog("syntax.txt");
+		std::streambuf* oldCoutBuf = nullptr;
+		if (syntaxLog.is_open()) {
+			oldCoutBuf = std::cout.rdbuf(syntaxLog.rdbuf());
+		}
+		mfst.start();                               // запускаем синтаксический анализ
 		mfst.savededucation();  // сохраняем дерево разбора
 		mfst.printrules();     // выводим правила вывода (отладка)
 
-		std::freopen("CON", "w", stdout);
-
-		cout << "hello\n";
+		if (oldCoutBuf) {
+			std::cout.rdbuf(oldCoutBuf);
+			syntaxLog.close();
+		}
 		PolNot::PolishNotationAll(lt, it);
 
 		Log::WriteLT(log, lt);

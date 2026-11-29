@@ -266,7 +266,7 @@ namespace Log {
                     *log.stream << " целый ";
                 }
                 else if (e.iddatatype == IT::STR) {
-                    *log.stream << " Строка ";
+                    *log.stream << " строка ";
                 }
                
 
