@@ -1,14 +1,18 @@
+$declare string today = date();
+
 function uns integer func()
 {
 	declare integer i = -100;
-	back 0;
+	declare string now = time();
+	back 0 + 1;
 }
 
 function integer base() { 
-$declare string today = date();
+declare string today = date();
 declare string now = time();
-		
-	declare string	 name;
+
+	
+	declare string name;
 	tell(name);
 	hello(name);
 
@@ -16,6 +20,8 @@ log("Date:     ");
 logLine(today);
 log("Time:              ");
 logLine(now);
+
+declare integer variable = max(max(a, b), c);	
 
 declare uns integer ga = 0;
 declare uns integer gb = 0;
@@ -72,7 +78,7 @@ logLine(bitOperation);
 	
  
 
-declare uns integer mask = -0o17777777777;
+declare uns integer mask = 0o17777777777;
 	
 	
 

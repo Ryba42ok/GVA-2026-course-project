@@ -659,6 +659,7 @@ namespace Lexer {
 				}
 				if (check(buf, typeBack)) {
 					LT::Entry entr = { LEX_RETURN, line, col };
+					currentFunction[0] = '\0';
 					LT::Add(lt, entr);
 					//i++;
 					continue;
@@ -886,6 +887,12 @@ namespace Lexer {
 			}
 			//__Целочисл литерал_
 			if (('0' <= in.text[i] && in.text[i] <= '9') || in.text[i] == 'd' || in.text[i] == 'o') {
+				bool isMinus = in.text[i-1] == LEX_MINUS;
+				if (isMinus)
+				{
+					cout << "hello";
+					cout << "hello";
+				}
 				bool isDec = true;
 				bool isOct = false;
 				int dPos = 0;
@@ -903,7 +910,7 @@ namespace Lexer {
 					digits[len++] = in.text[i++];
 				}
 				digits[len] = '\0';
-
+				
 				if (check(digits, typeNumbLiteral)) {
 					IT::Entry IntLitEntry;
 					IntLitEntry.idxfirstLE = lt.size;
@@ -936,7 +943,11 @@ namespace Lexer {
 						if (result > INT_MAX || result < INT_MIN) { //больше чем integer
 							throw ERROR_THROW_IN(206, line, col);
 						}
-						IntLitEntry.value.vint = result;
+
+						if (isMinus)
+							IntLitEntry.value.vint = -result;
+						else
+							IntLitEntry.value.vint = result;
 					}
 					else if (isDec)
 					{
@@ -958,7 +969,10 @@ namespace Lexer {
 							throw ERROR_THROW_IN(206, line, col);
 						}
 						IntLitEntry.Numsyst = IT::DEC;
-						IntLitEntry.value.vint = res;
+						if (isMinus)
+							IntLitEntry.value.vint = -res;
+						else
+							IntLitEntry.value.vint = res;
 					}
 
 					IT::Add(it, IntLitEntry);
@@ -1084,7 +1098,7 @@ namespace Lexer {
 			if (check(code, typeRightBrace)) {
 				LT::Entry entr = { LEX_BRACELET, line, col };
 				LT::Add(lt, entr);
-				currentFunction[0] = '\0';
+				//currentFunction[0] = '\0';
 				i++;
 
 				continue;
