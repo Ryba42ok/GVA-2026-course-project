@@ -199,6 +199,19 @@ void SemanticCheck(Lexer::LEX& tables)
 			}
 			break;
 		}
+		case LEX_ID: {
+			int declPos = 2;
+			if (LT::GetEntry(lt, i - 2).lexema == LEX_UNS)
+			{
+				declPos = 3;
+			}
+			if (LT::GetEntry(lt, i - declPos).lexema == LEX_DECLARE)
+			{
+				break;
+			}
+			//if (!)
+			break;
+		}
 		default:
 			break;
 		}

@@ -35,7 +35,7 @@ int _tmain(int argc, _TCHAR* argv[])
 
 		
 
-		std::ofstream syntaxLog("syntax.txt");
+		std::ofstream syntaxLog("../Debug/syntax.txt");
 		std::streambuf* oldCoutBuf = nullptr;
 		if (syntaxLog.is_open()) {
 			oldCoutBuf = std::cout.rdbuf(syntaxLog.rdbuf());
