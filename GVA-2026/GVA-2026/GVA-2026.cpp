@@ -48,12 +48,14 @@ int _tmain(int argc, _TCHAR* argv[])
 			std::cout.rdbuf(oldCoutBuf);
 			syntaxLog.close();
 		}
-		PolNot::PolishNotationAll(lt, it);
+		
 
 		Log::WriteLT(log, lt);
 		Log::WriteIT(log, it);
-		cout << endl;
+
 		SemanticCheck(lex);
+
+		PolNot::PolishNotationAll(lt, it);
 		
 	}
 	catch (Error::ERROR e)

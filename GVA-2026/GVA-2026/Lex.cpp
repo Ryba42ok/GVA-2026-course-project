@@ -521,12 +521,13 @@ struct stFunc {
 	const char* name;
 	IT::IDDATATYPE datatype;
 };
-#define STLIBSIZE 7
+#define STLIBSIZE 8
 
 
 stFunc standartLib[] = {
 	{"log", IT::STR},
 	{"logLine", IT::STR},
+	{"tell", IT::STR},
 	{"date", IT::STR},
 	{"time", IT::STR},
 	{"swap", IT::INT},
@@ -541,7 +542,7 @@ bool check(char* str, FST::FST fst) {
 }
 
 IT::IDDATATYPE getDataTypeFromWord(const char* word, LT::LexTable& lt) {
-	if (strcmp(word, "integer") == 0 && LT::GetEntry(lt, lt.size - 2).lexema == LEX_UNS)
+	if (strcmp(word, "integer") == 0 && LT::GetEntry(lt, lt.size - 2).lexema == LEX_UNS && lt.size >= 2)
 		return IT::UNSINT;
 	if (strcmp(word, "integer") == 0)
 		return IT::INT;
@@ -581,6 +582,7 @@ namespace Lexer {
 		}
 
 		char currentFunction[ID_MAXSIZE] = { 0 };
+		int bracedepth = 0;
 		int line = 1;
 		int i = 0;
 		int col = 1;
@@ -604,9 +606,11 @@ namespace Lexer {
 			//_____________________keyword_________________________
 
 			if (('a' <= in.text[i] && in.text[i] <= 'z')) {
-				char buf[32];
+				char buf[ID_MAXSIZE + 1];
 				int len = 0;
 				while ((in.size > i && (('a' <= in.text[i] && in.text[i] <= 'z') || 'A' <= in.text[i] && in.text[i] <= 'Z')) || ('0' <= in.text[i] && in.text[i] <= '9')) {
+					if (len >= ID_MAXSIZE) 
+						throw ERROR_THROW_IN(113, line, col);
 					col++;
 					buf[len++] = in.text[i++];
 				}
@@ -659,7 +663,6 @@ namespace Lexer {
 				}
 				if (check(buf, typeBack)) {
 					LT::Entry entr = { LEX_RETURN, line, col };
-					currentFunction[0] = '\0';
 					LT::Add(lt, entr);
 					//i++;
 					continue;
@@ -755,7 +758,7 @@ namespace Lexer {
 					strcpy_s(id, buf);
 
 					auto prevLex = [&](int offsetFromEnd) -> char {
-						return LT::GetEntry(lt, lt.size - offsetFromEnd).lexema;
+						return lt.size - offsetFromEnd >= 0 ? LT::GetEntry(lt, lt.size - offsetFromEnd).lexema : '\0';
 					};
 
 					bool isFuncDecl = (lt.size >= 2 && prevLex(2) == LEX_FUNC &&  prevLex(1) == LEX_TYPE) || (lt.size >= 3 && prevLex(3) == LEX_FUNC && prevLex(2) == LEX_UNS && prevLex(1) == LEX_TYPE);
@@ -775,9 +778,9 @@ namespace Lexer {
 
 					char fullId[ID_MAXSIZE] = { 0 };
 					if (isFuncDecl || currentFunction[0] == '\0' || strlen(currentFunction) + strlen(id) >= ID_MAXSIZE)
-						strcpy_s(fullId, id);                    // функции и глобальное — без префикса
+						strcpy_s(fullId, id);               
 					else {
-						strcpy_s(fullId, currentFunction);       // параметры и локальные — с префиксом
+						strcpy_s(fullId, currentFunction);  
 						strcat_s(fullId, id);
 					}
 
@@ -881,18 +884,9 @@ namespace Lexer {
 					throw ERROR_THROW_IN(120, line, col);
 				}
 				continue;
-
-
-
 			}
 			//__Целочисл литерал_
 			if (('0' <= in.text[i] && in.text[i] <= '9') || in.text[i] == 'd' || in.text[i] == 'o') {
-				bool isMinus = in.text[i-1] == LEX_MINUS;
-				if (isMinus)
-				{
-					cout << "hello";
-					cout << "hello";
-				}
 				bool isDec = true;
 				bool isOct = false;
 				int dPos = 0;
@@ -944,10 +938,7 @@ namespace Lexer {
 							throw ERROR_THROW_IN(206, line, col);
 						}
 
-						if (isMinus)
-							IntLitEntry.value.vint = -result;
-						else
-							IntLitEntry.value.vint = result;
+						IntLitEntry.value.vint = result;
 					}
 					else if (isDec)
 					{
@@ -969,10 +960,8 @@ namespace Lexer {
 							throw ERROR_THROW_IN(206, line, col);
 						}
 						IntLitEntry.Numsyst = IT::DEC;
-						if (isMinus)
-							IntLitEntry.value.vint = -res;
-						else
-							IntLitEntry.value.vint = res;
+						
+						IntLitEntry.value.vint = res;
 					}
 
 					IT::Add(it, IntLitEntry);
@@ -992,34 +981,29 @@ namespace Lexer {
 			}
 
 			if (in.text[i] == '\"') {
-
-
-				char stringLit[TI_STR_MAXSIZE - 1];
+				char stringLit[TI_STR_MAXSIZE + 1]; 
 				int len = 0;
-				stringLit[len++] = in.text[i];
-				i++;
+				stringLit[len++] = in.text[i++];    
+				col++;
 				bool closed = false;
 
 				while (i < in.size) {
-					if (in.text[i] == '\"') {
-						stringLit[len++] = in.text[i++];
-						closed = true;
+					if (in.text[i] == '\n') 
+						break;                       
+					if (len >= TI_STR_MAXSIZE)                           
+						throw ERROR_THROW_IN(122, line, col);            
+					char c = in.text[i++];
+					stringLit[len++] = c;
+					col++;
+					if (c == '\"') 
+					{
+						closed = true; 
 						break;
 					}
-					if (in.text[i] == '\n')
-						break;
-					if (len < TI_STR_MAXSIZE - 1) {
-						stringLit[len++] = in.text[i++];
-					}
-					else {
-						throw ERROR_THROW(117);
-					}
-
 				}
 
-				if (!closed) throw ERROR_THROW_IN(121, line, col);
-				if (len > TI_STR_MAXSIZE - 1)throw ERROR_THROW_IN(122, line, col);
-
+				if (!closed) 
+					throw ERROR_THROW_IN(121, line, col);
 				stringLit[len] = '\0';
 
 				if (check(stringLit, typeStringLiteral))
@@ -1092,13 +1076,16 @@ namespace Lexer {
 			if (check(code, typeLeftBrace)) {
 				LT::Entry entr = { LEX_LEFTBRACE, line, col };
 				LT::Add(lt, entr);
+				bracedepth++;
 				i++;
 				continue;
 			}
 			if (check(code, typeRightBrace)) {
 				LT::Entry entr = { LEX_BRACELET, line, col };
 				LT::Add(lt, entr);
-				//currentFunction[0] = '\0';
+				if (bracedepth > 0) bracedepth--;
+				if (bracedepth == 0)
+					currentFunction[0] = '\0';
 				i++;
 
 				continue;
@@ -1122,6 +1109,8 @@ namespace Lexer {
 				continue;
 			}
 			if (check(code, typeMinus)) {
+				if (lt.table[lt.size - 1].lexema == LEX_MINUS)
+					throw ERROR_THROW_IN(122, line, col); //ТУТ ПОМЕНЯТЬ ОШИБКУ
 				LT::Entry entr = { LEX_MINUS, line, col };
 				LT::Add(lt, entr);
 				i++;

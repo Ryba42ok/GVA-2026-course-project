@@ -4,7 +4,15 @@ function uns integer func()
 {
 	declare integer i = -100;
 	declare string now = time();
-	back 0 + 1;
+	back 10;
+}
+
+
+declare string xyx = "asd";
+
+function string fi(string fi){
+declare string a;
+back "huh" + xyx;
 }
 
 function integer base() { 
@@ -12,18 +20,17 @@ declare string today = date();
 declare string now = time();
 
 	
-	declare string name;
+	declare string name = fi("a") + fi("c");
 	tell(name);
-	hello(name);
 
 log("Date:     ");
 logLine(today);
 log("Time:              ");
 logLine(now);
 
-declare integer variable = max(max(a, b), c);	
+$declare integer variable = max(max(a, b), c);	
 
-declare uns integer ga = 0;
+declare uns integer ga = 1;
 declare uns integer gb = 0;
 
 
@@ -44,22 +51,21 @@ logLine(gb);
 declare uns integer total = 0;
 declare uns integer i = 0d1;
 
-repeat 10 times {
-
+repeat "trtre" times {
     		total = total + i ^^ 2;
     		i = i + 1;
 }
 log("Sum of squares 1..10: ");
 logLine(total);
 
-declare integer minusSum = 0;
+declare integer minusSum = 0d2147483647;
 declare integer j= 0;
-cycle(j, j > -10 and x != 4, j = j -1)
+cycle(j, j > 9 and x != 4, j = j -1)
 {
-    		minusSum = minusSum + j;
+    		minusSum = ((20 + (-30))*((-minusSum)) + -(-(j)));
 }
 
-
+declare string basic = logLine("fd");
 
 if (x == 4) {
 		logLine(""); 
@@ -73,15 +79,14 @@ until (j != 10 and j < 10) {
 		j = j + 1;
 }
 	
-declare integer bitOperation = 5 & 4;
+declare integer bitOperation = 5 & 4; 
 logLine(bitOperation);
 	
- 
 
 declare uns integer mask = 0o17777777777;	
 
-declare string namea = "Volodya";
-declare string greeting = "Hello, " + name;
+declare string namea = "";
+declare string greeting = "" + name;
 logLine(greeting);
 
 back 0;
