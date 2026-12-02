@@ -22,7 +22,7 @@ namespace IT      // таблица идентификаторов
         SI         Numsyst;
         union
         {
-            int vint;                        // значение integer
+            long long vint;                        // значение integer
             struct
             {
                 char len;                    // количество символов в string

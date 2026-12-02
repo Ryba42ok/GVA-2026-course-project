@@ -443,7 +443,7 @@ FST::FST typeNumbLiteral((char*)"", 7,
 
 	// 0: старт
 	FST::NODE(20,
-		FST::RELATION('0', 3), FST::RELATION('0', 6), // '0' -> в 3 (0d/0o) или сразу в финал 6 (одиночный 0)
+		FST::RELATION('0', 3), FST::RELATION('0', 6),
 		FST::RELATION('1', 1), FST::RELATION('1', 6),
 		FST::RELATION('2', 1), FST::RELATION('2', 6),
 		FST::RELATION('3', 1), FST::RELATION('3', 6),
@@ -455,8 +455,8 @@ FST::FST typeNumbLiteral((char*)"", 7,
 		FST::RELATION('9', 1), FST::RELATION('9', 6)
 	),
 
-	// 1: десятичные цифры (обычное число или после 0d)
-	FST::NODE(20,
+	// 1: десятичные цифры + суффикс
+	FST::NODE(22,
 		FST::RELATION('0', 1), FST::RELATION('0', 6),
 		FST::RELATION('1', 1), FST::RELATION('1', 6),
 		FST::RELATION('2', 1), FST::RELATION('2', 6),
@@ -466,11 +466,12 @@ FST::FST typeNumbLiteral((char*)"", 7,
 		FST::RELATION('6', 1), FST::RELATION('6', 6),
 		FST::RELATION('7', 1), FST::RELATION('7', 6),
 		FST::RELATION('8', 1), FST::RELATION('8', 6),
-		FST::RELATION('9', 1), FST::RELATION('9', 6)
+		FST::RELATION('9', 1), FST::RELATION('9', 6),
+		FST::RELATION('u', 6), FST::RELATION('U', 6)
 	),
 
-	// 2: после '0d' — десятичные цифры
-	FST::NODE(20,
+	// 2: после '0d'
+	FST::NODE(22,
 		FST::RELATION('0', 1), FST::RELATION('0', 6),
 		FST::RELATION('1', 1), FST::RELATION('1', 6),
 		FST::RELATION('2', 1), FST::RELATION('2', 6),
@@ -480,16 +481,18 @@ FST::FST typeNumbLiteral((char*)"", 7,
 		FST::RELATION('6', 1), FST::RELATION('6', 6),
 		FST::RELATION('7', 1), FST::RELATION('7', 6),
 		FST::RELATION('8', 1), FST::RELATION('8', 6),
-		FST::RELATION('9', 1), FST::RELATION('9', 6)
+		FST::RELATION('9', 1), FST::RELATION('9', 6),
+		FST::RELATION('u', 6), FST::RELATION('U', 6)
 	),
 
-	// 3: после ведущего '0' — ждём префикс 'd' или 'o'
-	FST::NODE(2,
+	// 3: после ведущего '0': префикс d / o, либо сразу суффикс (0u)
+	FST::NODE(4,
 		FST::RELATION('d', 2),
-		FST::RELATION('o', 4)
+		FST::RELATION('o', 4),
+		FST::RELATION('u', 6), FST::RELATION('U', 6)
 	),
 
-	// 4: после '0o' — восьмеричные цифры 0..7
+	// 4: после '0o'
 	FST::NODE(16,
 		FST::RELATION('0', 5), FST::RELATION('0', 6),
 		FST::RELATION('1', 5), FST::RELATION('1', 6),
@@ -501,8 +504,8 @@ FST::FST typeNumbLiteral((char*)"", 7,
 		FST::RELATION('7', 5), FST::RELATION('7', 6)
 	),
 
-	// 5: продолжение восьмеричных цифр после '0o'
-	FST::NODE(16,
+	// 5: продолжение восьмеричных цифр + суффикс
+	FST::NODE(18,
 		FST::RELATION('0', 5), FST::RELATION('0', 6),
 		FST::RELATION('1', 5), FST::RELATION('1', 6),
 		FST::RELATION('2', 5), FST::RELATION('2', 6),
@@ -510,13 +513,13 @@ FST::FST typeNumbLiteral((char*)"", 7,
 		FST::RELATION('4', 5), FST::RELATION('4', 6),
 		FST::RELATION('5', 5), FST::RELATION('5', 6),
 		FST::RELATION('6', 5), FST::RELATION('6', 6),
-		FST::RELATION('7', 5), FST::RELATION('7', 6)
+		FST::RELATION('7', 5), FST::RELATION('7', 6),
+		FST::RELATION('u', 6), FST::RELATION('U', 6)
 	),
 
-	// 6: финальное состояние (как узел 3 в typeStringLiteral)
+	// 6: финальное (единственное, последнее)
 	FST::NODE()
 );
-
 struct stFunc {
 	const char* name;
 	IT::IDDATATYPE datatype;
@@ -889,10 +892,15 @@ namespace Lexer {
 			if (('0' <= in.text[i] && in.text[i] <= '9') || in.text[i] == 'd' || in.text[i] == 'o') {
 				bool isDec = true;
 				bool isOct = false;
+				bool hasUnsSuffix = false;
 				int dPos = 0;
 				char digits[64] = { 0 };
 				int len = 0;
-				while (in.size > i && len < 31 && (('0' <= in.text[i] && in.text[i] <= '9') || in.text[i] == 'd' || in.text[i] == 'o')) {
+
+				while (in.size > i && len < 31 &&
+					(('0' <= in.text[i] && in.text[i] <= '9') ||
+						in.text[i] == 'd' || in.text[i] == 'o' ||
+						in.text[i] == 'u')) {
 					if (in.text[i] == 'o') {
 						isOct = true;
 						isDec = false;
@@ -900,68 +908,50 @@ namespace Lexer {
 					else if (in.text[i] == 'd') {
 						dPos = len;
 					}
+					else if (in.text[i] == 'u') {
+						hasUnsSuffix = true;
+						col++;
+						digits[len++] = in.text[i++];
+						break;
+					}
 					col++;
 					digits[len++] = in.text[i++];
 				}
 				digits[len] = '\0';
-				
+
+				char numPart[64] = { 0 };
+				strcpy_s(numPart, digits);
+				int numLen = (strlen(numPart));
+				if (hasUnsSuffix && numLen > 0 && (numPart[numLen - 1] == 'u')) {
+					numPart[numLen - 1] = '\0';
+				}
+
 				if (check(digits, typeNumbLiteral)) {
 					IT::Entry IntLitEntry;
 					IntLitEntry.idxfirstLE = lt.size;
 					memset(IntLitEntry.id, 0, ID_MAXSIZE);
-					IntLitEntry.iddatatype = IT::INT;
+					IntLitEntry.iddatatype = hasUnsSuffix ? IT::UNSINT : IT::INT;
 					IntLitEntry.idtype = IT::L;
 
 					if (isOct)
 					{
 						IntLitEntry.Numsyst = IT::OCT;
-						char str[64];
+						unsigned long long result = 0;
 						int k = 2;
-						while (digits[k] != '\0')
+						while (numPart[k] != '\0')
 						{
-							str[k - 2] = digits[k];
+							result = result * 8 + (numPart[k] - '0');
 							k++;
 						}
-						str[k] = '\0';
-						long long conv = atoll(str);
-						
-						long long result = 0;
-						long long base = 1;
-
-						while (conv > 0) {
-							int digit = conv % 10;
-							result += digit * base;
-							base *= 8;
-							conv /= 10;
-						}
-						if (result > INT_MAX || result < INT_MIN) { //больше чем integer
-							throw ERROR_THROW_IN(206, line, col);
-						}
-
-						IntLitEntry.value.vint = result;
+						IntLitEntry.value.vint = (result);
 					}
 					else if (isDec)
 					{
-						long long res = atoll(digits);
-						if (dPos != 0)
-						{
-							char str[64];
-							int k = 2;
-							while (digits[k] != '\0')
-							{
-								str[k - 2] = digits[k];
-								k++;
-							}
-							str[k] = '\0';
-							res = atoll(str);
-						}
-						
-						if (res > INT_MAX || res < INT_MIN) { //больше чем integer
-							throw ERROR_THROW_IN(206, line, col);
-						}
+						const char* decSrc = (dPos != 0) ? (numPart + 2) : numPart;
+						unsigned long long res = strtoull(decSrc, nullptr, 10);
+
 						IntLitEntry.Numsyst = IT::DEC;
-						
-						IntLitEntry.value.vint = res;
+						IntLitEntry.value.vint = (res);
 					}
 
 					IT::Add(it, IntLitEntry);
@@ -971,7 +961,6 @@ namespace Lexer {
 					entry.lexema = LEX_LITERAL;
 					entry.sn = line;
 					entry.idxTI = idx;
-					
 
 					LT::Add(lt, entry);
 					continue;

@@ -2,9 +2,9 @@ $declare string today = date();
 
 function uns integer func()
 {
-	declare integer i = -100;
+	declare uns integer i = 100u;
 	declare string now = time();
-	back 10;
+	back 10u / ((1u));
 }
 
 
@@ -12,7 +12,7 @@ declare string xyx = "asd";
 
 function string fi(string fi){
 declare string a;
-back "huh" + xyx;
+back "a";
 }
 
 function integer base() { 
@@ -30,13 +30,16 @@ logLine(now);
 
 $declare integer variable = max(max(a, b), c);	
 
-declare uns integer ga = 1;
-declare uns integer gb = 0;
+declare uns integer ga = 1u;
+declare uns integer gb = 0u;
 
 
+declare string ident = fi("sa");
 
-declare uns integer x = 10;
-declare uns integer y = 25;
+
+declare uns integer x = 10u;
+
+declare uns integer y = 25u;
 
 log("max(10, 25) = ");
 logLine(max(x    , y));
@@ -48,42 +51,41 @@ log(ga);
 log(", b = ");            
 logLine(gb);
 
-declare uns integer total = 0;
-declare uns integer i = 0d1;
+declare uns integer total = 0u;
+declare uns integer i = 0d1u;
 
-repeat "trtre" times {
-    		total = total + i ^^ 2;
-    		i = i + 1;
+repeat 0 times {
+    		total = total + i ^^ 2u;
+    		i = i + 1u;
 }
 log("Sum of squares 1..10: ");
 logLine(total);
 
 declare integer minusSum = 0d2147483647;
-declare integer j= 0;
-cycle(j, j > 9 and x != 4, j = j -1)
+declare integer j= -0;
+cycle(j, j > 9 and x != 4, j = j - 1)
 {
     		minusSum = ((20 + (-30))*((-minusSum)) + -(-(j)));
 }
 
 declare string basic = logLine("fd");
 
-if (x == 4) {
+if (basic == "asd") {
 		logLine(""); 
 } 
 otherwise {
 		logLine("");
 }
 	
-until (j != 10 and j < 10) {
+until (j != 10) {
 		log(j);
-		j = j + 1;
 }
 	
-declare integer bitOperation = 5 & 4; 
+declare integer bitOperation = 5 & 0d4; 
 logLine(bitOperation);
 	
 
-declare uns integer mask = 0o17777777777;	
+declare uns integer mask = 0o37777777777u;	
 
 declare string namea = "";
 declare string greeting = "" + name;
@@ -91,3 +93,4 @@ logLine(greeting);
 
 back 0;
 }
+

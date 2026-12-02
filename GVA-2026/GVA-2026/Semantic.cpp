@@ -29,7 +29,7 @@ void checkNumberBounds(IT::Entry& e, int line, bool isNegative) {
 	}
 	else if (e.iddatatype == IT::UNSINT)
 	{
-		if (isNegative || val < 0)
+		if (isNegative || val < 0 || val > 4294967295 )
 			throw ERROR_THROW_IN(419, line, 0);
 	}
 };
@@ -223,15 +223,6 @@ void SemanticCheck(Lexer::LEX& tables)
 						IT::IDDATATYPE rightType = it.table[lt.table[k].idxTI].iddatatype;
 						if (currentFuncType != rightType)
 						{
-							if (currentFuncType == IT::IDDATATYPE::UNSINT && rightType == IT::IDDATATYPE::INT)
-							{
-								int val = it.table[lt.table[k].idxTI].value.vint;
-								if (val < 0)
-								{
-									throw ERROR_THROW_IN(411, lt.table[i].sn, 0);
-								}
-								continue;
-							}
 							throw ERROR_THROW_IN(411, lt.table[k].sn, 0);
 						}
 					}
@@ -242,16 +233,50 @@ void SemanticCheck(Lexer::LEX& tables)
 		case LEX_DIRSLASH:
 		{
 			int j = i + 1;
+			int brDepth = 0;
+
 			while (j < lt.size &&
 				(lt.table[j].lexema == LEX_LEFTHESIS ||
 					lt.table[j].lexema == LEX_PLUS ||
 					lt.table[j].lexema == LEX_MINUS))
+			{
+				if (lt.table[j].lexema == LEX_LEFTHESIS)
+					brDepth++;
 				j++;
+			}
+
 			if (j < lt.size && lt.table[j].lexema == LEX_LITERAL && lt.table[j].idxTI != TI_NULLIDX)
 			{
-				IT::Entry e = it.table[lt.table[j].idxTI];
-				if ((e.iddatatype == IT::INT || e.iddatatype == IT::UNSINT) && e.value.vint == 0)
-					throw ERROR_THROW_IN(417, lt.table[i].sn, 0);
+				bool isStandaloneLiteral = true;
+
+				int k = j + 1;
+				for (int d = 0; d < brDepth; d++)
+				{
+					if (k >= lt.size || lt.table[k].lexema != LEX_RIGHTHESIS)
+					{
+						isStandaloneLiteral = false;
+						break;
+					}
+					k++;
+				}
+
+				if (isStandaloneLiteral && k < lt.size)
+				{
+					char nextLex = lt.table[k].lexema;
+					if (nextLex == LEX_PLUS || nextLex == LEX_MINUS ||
+						nextLex == LEX_STAR || nextLex == LEX_DIRSLASH ||
+						nextLex == LEX_DEGREE)
+					{
+						isStandaloneLiteral = false;
+					}
+				}
+
+				if (isStandaloneLiteral)
+				{
+					IT::Entry e = it.table[lt.table[j].idxTI];
+					if ((e.iddatatype == IT::INT || e.iddatatype == IT::UNSINT) && e.value.vint == 0)
+						throw ERROR_THROW_IN(417, lt.table[i].sn, 0);
+				}
 			}
 			break;
 		}
@@ -259,30 +284,26 @@ void SemanticCheck(Lexer::LEX& tables)
 		{
 			if (i > 0 && lt.table[i - 1].idxTI != TI_NULLIDX)
 			{
+				bool isBitOp = false;
 				IT::IDDATATYPE leftType = it.table[lt.table[i - 1].idxTI].iddatatype;
 				for (int k = i + 1; k < lt.size; k++)
 				{
 					char lex = lt.table[k].lexema;
 					if (lex == LEX_SEMICOLON)
-					{
 						break;
+					if ((lex == LEX_XOR || lex == LEX_AND || lex == LEX_OR || lex == LEX_NOT) && !isBitOp)
+					{
+						isBitOp = true;
 					}
-					if (it.table[lt.table[k].idxTI].idtype == IT::P)
+					if (lt.table[k].idxTI != TI_NULLIDX && it.table[lt.table[k].idxTI].idtype == IT::P)
 						continue;
 					if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 					{
 						IT::IDDATATYPE rightType = it.table[lt.table[k].idxTI].iddatatype;
+						if (isBitOp && rightType == IT::STR)
+							throw ERROR_THROW_IN(424, lt.table[k].sn, 0);
 						if (leftType != rightType)
 						{
-							if (leftType == IT::IDDATATYPE::UNSINT && rightType == IT::IDDATATYPE::INT)
-							{
-								int val = it.table[lt.table[k].idxTI].value.vint;
-								if (val < 0)
-								{
-									throw ERROR_THROW_IN(411, lt.table[i].sn, 0);
-								}
-								continue;
-							}
 							throw ERROR_THROW_IN(410, lt.table[k].sn, 0);
 						}
 						
@@ -326,7 +347,7 @@ void SemanticCheck(Lexer::LEX& tables)
 				auto sigIt = funcSignatures.find(rawId);
 				if (sigIt != funcSignatures.end())
 				{
-					const std::vector<IT::IDDATATYPE>& expected = sigIt->second;
+					std::vector<IT::IDDATATYPE> expected = sigIt->second;
 					std::vector<IT::IDDATATYPE> actualArgTypes;
 
 					int pos = i + 2;
@@ -374,17 +395,14 @@ void SemanticCheck(Lexer::LEX& tables)
 
 					if (actualArgTypes.size() != expected.size())
 					{
-						throw ERROR_THROW_IN(415, ent.sn, 0); // код ошибки неверного числа параметров
+						throw ERROR_THROW_IN(415, ent.sn, 0);
 					}
 
-					for (size_t idx = 0; idx < expected.size(); ++idx)
+					for (int idx = 0; idx < expected.size(); ++idx)
 					{
 						if (expected[idx] != actualArgTypes[idx])
 						{
-							if (!(expected[idx] == IT::UNSINT && actualArgTypes[idx] == IT::INT))
-							{
-								throw ERROR_THROW_IN(416, ent.sn, 0); // код ошибки несовпадения типа параметра
-							}
+							throw ERROR_THROW_IN(416, ent.sn, 0);
 						}
 					}
 				}
@@ -436,6 +454,84 @@ void SemanticCheck(Lexer::LEX& tables)
 			}
 			break;
 		}
+		case LEX_REPEAT:
+		{
+			int k = i + 1;
+			while (k < lt.size && lt.table[k].lexema != LEX_TIMES && lt.table[k].lexema != LEX_LEFTBRACE)
+			{
+				char lex = lt.table[k].lexema;
+				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
+				{
+					IT::Entry e = it.table[lt.table[k].idxTI];
+					if (e.iddatatype == IT::STR)
+						throw ERROR_THROW_IN(420, lt.table[k].sn, 0);
+				}
+				k++;
+			}
+			break;
+		}
+		case LEX_UNTIL:
+		{
+			int k = i + 1;
+			while (k < lt.size && lt.table[k].lexema != LEX_LEFTBRACE && lt.table[k].lexema != LEX_SEMICOLON)
+			{
+				char lex = lt.table[k].lexema;
+				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
+				{
+					IT::Entry e = it.table[lt.table[k].idxTI];
+					if (e.iddatatype == IT::STR)
+						throw ERROR_THROW_IN(421, lt.table[k].sn, 0);
+				}
+				k++;
+			}
+			break;
+		}
+		case LEX_IF:
+		{
+			// В условии if проверяем идентичность типов операндов (строки допустимы, но только со строками)
+			int k = i + 1;
+			bool hasType = false;
+			IT::IDDATATYPE condType = IT::INT;
+
+			while (k < lt.size && lt.table[k].lexema != LEX_LEFTBRACE)
+			{
+				char lex = lt.table[k].lexema;
+				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
+				{
+					IT::Entry e = it.table[lt.table[k].idxTI];
+					if (!hasType)
+					{
+						condType = e.iddatatype;
+						hasType = true;
+					}
+					else if (condType != e.iddatatype)
+					{
+						bool bothNumeric = (condType != IT::STR && e.iddatatype != IT::STR);
+						if (!bothNumeric)
+							throw ERROR_THROW_IN(423, lt.table[k].sn, 0);
+					}
+				}
+				k++;
+			}
+			break;
+		}
+		case LEX_CYCLE:
+		{
+			int k = i + 1;
+			while (k < lt.size && lt.table[k].lexema != LEX_LEFTBRACE)
+			{
+				char lex = lt.table[k].lexema;
+				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
+				{
+					IT::Entry e = it.table[lt.table[k].idxTI];
+					if (e.iddatatype == IT::STR)
+						throw ERROR_THROW_IN(422, lt.table[k].sn, 0);
+				}
+				k++;
+			}
+			break;
+		}
+		
 		default:
 			break;
 		}

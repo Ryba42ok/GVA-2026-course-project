@@ -240,6 +240,18 @@ namespace Log {
                     }
                     *log.stream << "'";
                 }
+                else if (e.iddatatype == IT::UNSINT)
+                {
+                    *log.stream << "безнаковый числовой литерал " << e.value.vint;
+                    if (e.Numsyst == IT::DEC)
+                    {
+                        *log.stream << " десятичный";
+                    }
+                    else if (e.Numsyst == IT::OCT)
+                    {
+                        *log.stream << " восьмеричный";
+                    }
+                }
             }
             else
             {
@@ -267,6 +279,9 @@ namespace Log {
                 }
                 else if (e.iddatatype == IT::STR) {
                     *log.stream << " строка ";
+                }
+                else if (e.iddatatype == IT::UNSINT) {
+                    *log.stream << " беззнаковый целый ";
                 }
                
 
