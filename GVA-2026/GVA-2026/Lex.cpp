@@ -1099,7 +1099,7 @@ namespace Lexer {
 			}
 			if (check(code, typeMinus)) {
 				if (lt.table[lt.size - 1].lexema == LEX_MINUS)
-					throw ERROR_THROW_IN(122, line, col); //ТУТ ПОМЕНЯТЬ ОШИБКУ
+					throw ERROR_THROW_IN(116, line, col);
 				LT::Entry entr = { LEX_MINUS, line, col };
 				LT::Add(lt, entr);
 				i++;

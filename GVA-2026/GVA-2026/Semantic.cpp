@@ -33,6 +33,9 @@ void checkNumberBounds(IT::Entry& e, int line, bool isNegative) {
 			throw ERROR_THROW_IN(419, line, 0);
 	}
 };
+
+
+
 void SemanticCheck(Lexer::LEX& tables)
 {
 	int braceDepth = 0;
@@ -47,12 +50,32 @@ void SemanticCheck(Lexer::LEX& tables)
 	std::set<std::string> currentLocals;
 
 	std::set<std::string> funcParams;
-	std::map<std::string, std::vector<IT::IDDATATYPE>> funcSignatures;
+
+	typedef std::set<IT::IDDATATYPE> ParamAllowedTypes;
+	typedef std::vector<ParamAllowedTypes> FuncSignature;
+
+	std::map<std::string, FuncSignature> stdLibSignatures = {
+		{ "log",     { { IT::STR, IT::INT, IT::UNSINT } } },
+		{ "logLine", { { IT::STR, IT::INT, IT::UNSINT } } },
+		{ "tell",    { { IT::STR, IT::INT, IT::UNSINT } } },
+		{ "date",    {} },
+		{ "time",    {} },
+		{ "swap",    { { IT::INT, IT::UNSINT }, { IT::INT, IT::UNSINT } } },
+		{ "max",     { { IT::INT, IT::UNSINT }, { IT::INT, IT::UNSINT } } },
+		{ "min",     { { IT::INT, IT::UNSINT }, { IT::INT, IT::UNSINT } } }
+	};
+	std::map<std::string, FuncSignature> funcSignatures;
 
 	std::string currentFuncName;
 
 	LT::LexTable& lt = tables.lt;
 	IT::IdTable& it = tables.it;
+
+	for (const auto& entry : stdLibSignatures)
+	{
+		declaredFuncs.insert(entry.first);
+		funcSignatures[entry.first] = entry.second;
+	}
 
 	for (int i = 0; i < tables.lt.size; i++)
 	{	
@@ -141,7 +164,7 @@ void SemanticCheck(Lexer::LEX& tables)
 			inFunction = true;
 			currentFuncType = funcType;
 
-			std::vector<IT::IDDATATYPE> paramTypes;
+			FuncSignature paramTypes;
 			int p = idIndx + 1;
 			while (p < lt.size && lt.table[p].lexema != LEX_LEFTHESIS && lt.table[p].lexema != LEX_LEFTBRACE)
 				p++;
@@ -161,7 +184,7 @@ void SemanticCheck(Lexer::LEX& tables)
 						if (!funcParams.insert(cleanParam).second)
 							throw ERROR_THROW_IN(407, lt.table[p].sn, 0);
 
-						paramTypes.push_back(pe.iddatatype);
+						paramTypes.push_back({ pe.iddatatype });
 					}
 					p++;
 				}
@@ -297,6 +320,26 @@ void SemanticCheck(Lexer::LEX& tables)
 					}
 					if (lt.table[k].idxTI != TI_NULLIDX && it.table[lt.table[k].idxTI].idtype == IT::P)
 						continue;
+
+					if (lt.table[k].idxTI != TI_NULLIDX && it.table[lt.table[k].idxTI].idtype == IT::P)
+						continue;
+
+					if (lex == LEX_ID && k + 1 < lt.size && lt.table[k + 1].lexema == LEX_LEFTHESIS)
+					{
+						k += 2; // встаём на первый токен после открывающей '('
+						int callDepth = 1;
+						while (k < lt.size && callDepth > 0)
+						{
+							if (lt.table[k].lexema == LEX_LEFTHESIS)
+								callDepth++;
+							else if (lt.table[k].lexema == LEX_RIGHTHESIS)
+								callDepth--;
+							k++;
+						}
+						k--; // компенсируем k++ на следующей итерации цикла for
+						continue;
+					}
+
 					if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 					{
 						IT::IDDATATYPE rightType = it.table[lt.table[k].idxTI].iddatatype;
@@ -347,7 +390,7 @@ void SemanticCheck(Lexer::LEX& tables)
 				auto sigIt = funcSignatures.find(rawId);
 				if (sigIt != funcSignatures.end())
 				{
-					std::vector<IT::IDDATATYPE> expected = sigIt->second;
+					FuncSignature expected = sigIt->second;
 					std::vector<IT::IDDATATYPE> actualArgTypes;
 
 					int pos = i + 2;
@@ -400,7 +443,7 @@ void SemanticCheck(Lexer::LEX& tables)
 
 					for (int idx = 0; idx < expected.size(); ++idx)
 					{
-						if (expected[idx] != actualArgTypes[idx])
+						if (expected[idx].count(actualArgTypes[idx]) == 0)
 						{
 							throw ERROR_THROW_IN(416, ent.sn, 0);
 						}

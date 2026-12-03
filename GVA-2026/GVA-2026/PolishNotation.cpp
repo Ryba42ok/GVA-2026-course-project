@@ -5,55 +5,92 @@
 namespace PolNot {
 
 	int getPriority(char ch) {
-		if (ch == LEX_PLUS || ch == LEX_MINUS)
+		switch (ch) {
+		case LEX_COR:
 			return 1;
-		if (ch == LEX_STAR || ch == LEX_DIRSLASH)
+		case LEX_CAND:
 			return 2;
-		if (ch == LEX_DEGREE)
+		case LEX_OR: 
 			return 3;
-
-		return 0;
+		case LEX_XOR:
+			return 4;
+		case LEX_AND:
+			return 5;
+		case LEX_CONDEQUAL:
+		case LEX_NOTEQ:
+			return 6;
+		case LEX_LESS:
+		case LEX_LESSOREQ:
+		case LEX_MORE:
+		case LEX_MOREOREQ:
+			return 7;
+		case LEX_PLUS:
+		case LEX_MINUS:
+			return 8;
+		case LEX_STAR:
+		case LEX_DIRSLASH:
+			return 9;
+		case LEX_DEGREE: 
+			return 10;
+		case LEX_CNOT:
+		case LEX_NOT:
+		case LEX_UNARMIN:
+			return 11;
+		default:
+			return 0;
+		}
 	}
 	
-	bool PolishNotation(int pos, LT::LexTable& lt, IT::IdTable& it) {
-		bool isExpr = false;
-		int TransfPos = 1;
-		for (int i = pos; i < lt.size && LT::GetEntry(lt, i).lexema != LEX_SEMICOLON; i++)
-		{
-			if (LT::GetEntry(lt, i).lexema == LEX_EQUALS || LT::GetEntry(lt, i).lexema == LEX_RETURN) {
-				isExpr = true;
+	bool PolishNotation(int pos, LT::LexTable& lt, IT::IdTable& it, char to) {
+		if (pos < 0 || pos >= lt.size)
+			return false;
+
+		int exprStart = pos;
+		bool foundPrefix = false;
+
+		for (int i = pos; i < lt.size; i++) {
+			char lex = LT::GetEntry(lt, i).lexema;
+			if (lex == LEX_SEMICOLON || (to != '\0' && lex == to))
+				break;
+			if (lex == LEX_EQUALS || lex == LEX_RETURN ||
+				lex == LEX_REPEAT || lex == LEX_IF ||
+				lex == LEX_UNTIL || lex == LEX_CYCLE) {
+				exprStart = i + 1;
+				foundPrefix = true;
 				break;
 			}
-			TransfPos++;
 		}
 
-		if (!isExpr)
+		if (!foundPrefix && to == '\0')
+			return false;
+
+		int endPos = -1;
+		for (int i = exprStart; i < lt.size; i++) {
+			char lex = LT::GetEntry(lt, i).lexema;
+			if (lex == LEX_SEMICOLON || (to != '\0' && lex == to)) {
+				endPos = i;
+				break;
+			}
+		}
+
+		if (endPos <= exprStart)
 			return false;
 
 		std::stack<LT::Entry> st;
 		std::vector<LT::Entry> buf;
 		std::stack<int> funcArgCounts;
 		std::stack<bool> parenIsFunc;
+		char prevLex = '\0';
 
 		int commaCount = 1;
 		int semicomaPos = -1;
 		bool isFunc = false;
 
 
-		for (int i = pos + TransfPos; i < lt.size; i++) {
-
+		for (int i = exprStart; i < endPos; i++) {
 			LT::Entry cur = LT::GetEntry(lt, i);
 			switch (cur.lexema)
 			{
-			case LEX_SEMICOLON: {
-				semicomaPos = i;
-				while (!st.empty())
-				{
-					buf.push_back(st.top());
-					st.pop();
-				}
-				goto redactLT;
-			}
 			case LEX_LEFTHESIS:
 			{
 				st.push(cur);
@@ -61,12 +98,13 @@ namespace PolNot {
 				if (!buf.empty() && buf.back().lexema == LEX_ID &&
 					buf.back().idxTI != TI_NULLIDX && buf.back().idxTI < it.size &&
 					(IT::GetEntry(it, buf.back().idxTI).idtype == IT::F ||
-					IT::GetEntry(it, buf.back().idxTI).idtype == IT::STDL))
+						IT::GetEntry(it, buf.back().idxTI).idtype == IT::STDL))
 				{
 					callFlag = true;
 					funcArgCounts.push(1);
 				}
 				parenIsFunc.push(callFlag);
+				prevLex = LEX_LEFTHESIS;
 				break;
 			}
 			case LEX_COMMA:
@@ -77,9 +115,8 @@ namespace PolNot {
 					st.pop();
 				}
 				if (!funcArgCounts.empty() && !parenIsFunc.empty() && parenIsFunc.top())
-				{
 					funcArgCounts.top()++;
-				}
+				prevLex = LEX_COMMA;
 				break;
 			}
 			case LEX_RIGHTHESIS:
@@ -89,10 +126,7 @@ namespace PolNot {
 					buf.push_back(st.top());
 					st.pop();
 				}
-				if (!st.empty() && st.top().lexema == LEX_LEFTHESIS)
-				{
-					st.pop();
-				}
+				if (!st.empty()) st.pop();
 
 				if (!parenIsFunc.empty())
 				{
@@ -100,54 +134,76 @@ namespace PolNot {
 					{
 						int args = funcArgCounts.top();
 						funcArgCounts.pop();
+						if (prevLex == LEX_LEFTHESIS)      // f() без аргументов
+							args = 0;
 
-						LT::Entry ent1('@', lt.table[pos].sn);
-						LT::Entry ent2((char)(args + '0'), lt.table[pos].sn);
-
-						buf.push_back(ent1);
-						buf.push_back(ent2);
+						buf.push_back(LT::Entry('@', lt.table[pos].sn));
+						buf.push_back(LT::Entry((char)(args + '0'), lt.table[pos].sn));
 					}
 					parenIsFunc.pop();
 				}
+				prevLex = LEX_RIGHTHESIS;
 				break;
 			}
 			case LEX_ID:
 			case LEX_LITERAL:
-			{
 				buf.push_back(cur);
-				if (IT::GetEntry(it, cur.idxTI).idtype == IT::F || IT::GetEntry(it, cur.idxTI).idtype == IT::STDL)
-				{
-					isFunc = true;
-				}
+				prevLex = cur.lexema;
 				break;
-			}
-			default: {
-				while (!st.empty() && (getPriority(st.top().lexema) >= getPriority(cur.lexema)))
-				{
-					buf.push_back(st.top());
-					st.pop();
+
+			default:
+			{
+				bool unaryCtx = (prevLex == '\0' || prevLex == LEX_LEFTHESIS ||
+					prevLex == LEX_COMMA || getPriority(prevLex) > 0);
+
+				if (cur.lexema == LEX_PLUS && unaryCtx)
+					break;                                  // унарный плюс отбрасываем
+				if (cur.lexema == LEX_MINUS && unaryCtx)
+					cur.lexema = LEX_UNARMIN;
+
+				int curPrio = getPriority(cur.lexema);
+				if (curPrio > 0) {
+					bool isRightAs = (cur.lexema == LEX_CNOT || cur.lexema == LEX_NOT ||
+						cur.lexema == LEX_UNARMIN || cur.lexema == LEX_DEGREE);
+					while (!st.empty() && st.top().lexema != LEX_LEFTHESIS &&
+						getPriority(st.top().lexema) > 0) {
+						int topPrio = getPriority(st.top().lexema);
+						bool popCond = isRightAs ? (topPrio > curPrio) : (topPrio >= curPrio);
+						if (!popCond) break;
+						buf.push_back(st.top());
+						st.pop();
+					}
+					st.push(cur);
+					prevLex = cur.lexema;
 				}
-				st.push(cur);
 				break;
 			}
 			}
 		}
+
+		while (!st.empty()) {
+			if (st.top().lexema != LEX_LEFTHESIS) {
+				buf.push_back(st.top());
+			}
+			st.pop();
+		}
+
+		if (buf.empty())
+			return false;
 
 		redactLT:
 
-		for (int i = 0; i < buf.size(); i++)
-		{
-			lt.table[i + pos + TransfPos] = buf[i];
+		int writeLen = buf.size();
+		if (exprStart + writeLen > endPos)
+			writeLen = endPos - exprStart;
+
+		for (int i = 0; i < writeLen; i++) {
+			lt.table[exprStart + i] = buf[i];
 		}
 
-		for (int i = buf.size() + pos + TransfPos; i < semicomaPos; i++)
-		{
+		for (int i = exprStart + writeLen; i < endPos; i++) {
 			lt.table[i].lexema = LEX_EMPTY;
-		}
-
-		for (int i = pos; lt.table[i].lexema != LEX_SEMICOLON; i++)
-		{
-			std::cout << lt.table[i].lexema << ' ';
+			lt.table[i].idxTI = TI_NULLIDX;
 		}
 
 		return true;
@@ -155,29 +211,28 @@ namespace PolNot {
 
 	void PolishNotationAll(LT::LexTable& lt, IT::IdTable& it) {
 		for (int i = 0; i < lt.size; ++i) {
-			if (LT::GetEntry(lt, i).lexema == LEX_CYCLE) {
-				while (i < lt.size && LT::GetEntry(lt, i).lexema != LEX_RIGHTHESIS) {
-					i++;
-				}
-				continue;
-			}
+			
 			char ch = LT::GetEntry(lt, i).lexema;
+
 			switch (ch)
 			{
 			case LEX_EQUALS:
+			case LEX_RETURN:
 			{
 				int start = i - 1;
-				PolishNotation(start, lt, it);
+				PolishNotation(start, lt, it, '\0');
 				while (i < lt.size && LT::GetEntry(lt, i).lexema != LEX_SEMICOLON) 
 					i++;
 				break;
 			}
-			case LEX_RETURN: 
-			{
-				int start = i;
-				PolishNotation(start, lt, it);
-				while (i < lt.size && LT::GetEntry(lt, i).lexema != LEX_SEMICOLON)
-					i++;
+			case LEX_REPEAT: {
+				PolishNotation(i, lt, it, LEX_TIMES);
+				break;
+			}
+			case LEX_IF:
+			case LEX_UNTIL:
+			case LEX_CYCLE: {
+				PolishNotation(i, lt, it, LEX_LEFTBRACE);
 				break;
 			}
 			default:

@@ -52,11 +52,14 @@ int _tmain(int argc, _TCHAR* argv[])
 
 		Log::WriteLT(log, lt);
 		Log::WriteIT(log, it);
+		
 
 		SemanticCheck(lex);
 
 		PolNot::PolishNotationAll(lt, it);
+
 		
+		Generation::generateAssembly(lex);
 	}
 	catch (Error::ERROR e)
 	{

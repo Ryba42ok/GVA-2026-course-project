@@ -153,7 +153,7 @@ namespace GRB {
 				Rule::Chain(7, TS('d'), TS('u'), TS('t'), TS('i'), TS('='), NS('E'), TS(';'))
 			),
 			Rule(NS('N'), 601,
-				26,
+				28,
 				Rule::Chain(4, TS('d'), TS('t'), TS('i'), TS(';')),
 				Rule::Chain(5, TS('d'), TS('t'), TS('i'), TS(';'), NS('N')),
 
@@ -194,7 +194,10 @@ namespace GRB {
 
 				// for (c): условие посередине тоже B
 				Rule::Chain(12, TS('c'), TS('('), NS('E'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}')),
-				Rule::Chain(13, TS('c'), TS('('), NS('E'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}'), NS('N'))
+				Rule::Chain(13, TS('c'), TS('('), NS('E'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}'), NS('N')),
+
+				Rule::Chain(13, TS('c'), TS('('), NS('E'), NS('A'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}')),
+				Rule::Chain(14, TS('c'), TS('('), NS('E'), NS('A'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}'), NS('N'))
 			),
 			Rule(NS('E'), 602,
 				16,

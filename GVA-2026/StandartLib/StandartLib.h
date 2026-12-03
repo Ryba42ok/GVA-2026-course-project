@@ -1,0 +1,79 @@
+#pragma once
+
+#include <chrono>
+#include <ctime>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+namespace gva_std {
+
+	inline std::string date() {
+		auto now = std::chrono::system_clock::now();
+		std::time_t t = std::chrono::system_clock::to_time_t(now);
+		std::tm tm_buf{};
+		localtime_s(&tm_buf, &t);
+		std::ostringstream oss;
+		oss << std::put_time(&tm_buf, "%Y-%m-%d");
+		return oss.str();
+	}
+
+	inline std::string time() {
+		auto now = std::chrono::system_clock::now();
+		std::time_t t = std::chrono::system_clock::to_time_t(now);
+		std::tm tm_buf{};
+		localtime_s(&tm_buf, &t);
+		std::ostringstream oss;
+		oss << std::put_time(&tm_buf, "%H:%M:%S");
+		return oss.str();
+	}
+
+	inline void swap(int& a, int& b) { int tmp = a; a = b; b = tmp; }
+	inline void swap(unsigned int& a, unsigned int& b) { unsigned int tmp = a; a = b; b = tmp; }
+
+	inline int          max(int a, int b) { return (a > b) ? a : b; }
+	inline unsigned int max(unsigned int a, unsigned int b) { return (a > b) ? a : b; }
+	inline int          min(int a, int b) { return (a < b) ? a : b; }
+	inline unsigned int min(unsigned int a, unsigned int b) { return (a < b) ? a : b; }
+
+	// ввод строки с клавиатуры
+	inline std::string tell() {
+		std::string input;
+		std::getline(std::cin, input);
+		return input;
+	}
+
+	// вывод без перевода строки (flush - программа завершается через ExitProcess)
+	inline std::string log(int value) {
+		std::string out = std::to_string(value);
+		std::cout << out << std::flush;
+		return out;
+	}
+	inline std::string log(unsigned int value) {
+		std::string out = std::to_string(value);
+		std::cout << out << std::flush;
+		return out;
+	}
+	inline std::string log(const std::string& value) {
+		std::cout << value << std::flush;
+		return value;
+	}
+
+	// вывод с переводом строки
+	inline std::string logLine(int value) {
+		std::string out = log(value);
+		std::cout << '\n' << std::flush;
+		return out;
+	}
+	inline std::string logLine(unsigned int value) {
+		std::string out = log(value);
+		std::cout << '\n' << std::flush;
+		return out;
+	}
+	inline std::string logLine(const std::string& value) {
+		std::string out = log(value);
+		std::cout << '\n' << std::flush;
+		return out;
+	}
+}

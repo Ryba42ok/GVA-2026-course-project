@@ -1,6 +1,6 @@
 $declare string today = date();
 
-function uns integer func()
+function uns integer func(integer a)
 {
 	declare uns integer i = 100u;
 	declare string now = time();
@@ -12,7 +12,7 @@ declare string xyx = "asd";
 
 function string fi(string fi){
 declare string a;
-back "a";
+back fi;
 }
 
 function integer base() { 
@@ -20,7 +20,7 @@ declare string today = date();
 declare string now = time();
 
 	
-	declare string name = fi("a") + fi("c");
+	declare string name = fi("a") + fi("b");
 	tell(name);
 
 log("Date:     ");
@@ -28,7 +28,7 @@ logLine(today);
 log("Time:              ");
 logLine(now);
 
-$declare integer variable = max(max(a, b), c);	
+$declare integer variable = max(max("a", b), c);	
 
 declare uns integer ga = 1u;
 declare uns integer gb = 0u;
@@ -47,14 +47,14 @@ logLine(max(x    , y));
 
 swap(x, y);
 log("after swap: a = ");
-log(ga);
+log(x);
 log(", b = ");            
-logLine(gb);
+logLine(y);
 
 declare uns integer total = 0u;
 declare uns integer i = 0d1u;
 
-repeat 0 times {
+repeat -2 times {
     		total = total + i ^^ 2u;
     		i = i + 1u;
 }
@@ -62,30 +62,30 @@ log("Sum of squares 1..10: ");
 logLine(total);
 
 declare integer minusSum = 0d2147483647;
-declare integer j= -0;
-cycle(j, j > 9 and x != 4, j = j - 1)
+declare integer j= 0;
+cycle(j, j > 9, j = j + 1)
 {
-    		minusSum = ((20 + (-30))*((-minusSum)) + -(-(j)));
+log(j); 
+log (" ");
 }
 
-declare string basic = logLine("fd");
 
-if (basic == "asd") {
-		logLine(""); 
+if ("asda" == "asda" and  ("asda" == "asd")) {
+		logLine("is equal"); 
 } 
 otherwise {
 		logLine("");
 }
 	
-until (j != 10) {
-		log(j);
-}
+
 	
 declare integer bitOperation = 5 & 0d4; 
 logLine(bitOperation);
 	
 
-declare uns integer mask = 0o37777777777u;	
+declare uns integer mask = 0o37777777777u;
+
+logLine(mask);	
 
 declare string namea = "";
 declare string greeting = "" + name;

@@ -13,6 +13,7 @@
 #include "MFST.h"
 #include "PolishNotation.h"
 #include "Semantic.h"
+#include "AssemblyGeneration.h"
 
 #include <fstream>
 #include <clocale>

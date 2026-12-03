@@ -42,6 +42,7 @@
 #define LEX_OR         'o'
 #define LEX_XOR        '^'
 #define LEX_NOT        '~'
+#define LEX_UNARMIN    's'
 
 //#define LEX_PLUSEQ       'P'
 //#define LEX_MINUSEQ      'M'
