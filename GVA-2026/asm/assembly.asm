@@ -25,25 +25,25 @@ rt_strcmp PROTO :DWORD, :DWORD
 
 .const
 	_empty byte 0
-	_lit16 byte "asd", 0
-	_lit23 byte "a", 0
-	_lit24 byte "b", 0
-	_lit25 byte "Date:     ", 0
-	_lit26 byte "Time:              ", 0
-	_lit32 byte "sa", 0
-	_lit37 byte "max(10, 25) = ", 0
-	_lit38 byte "after swap: a = ", 0
-	_lit39 byte ", b = ", 0
-	_lit47 byte "Sum of squares 1..10: ", 0
-	_lit54 byte " ", 0
-	_lit55 byte "asda", 0
+	_lit17 byte "asd", 0
+	_lit24 byte "a", 0
+	_lit25 byte "b", 0
+	_lit26 byte "Date:     ", 0
+	_lit27 byte "Time:              ", 0
+	_lit33 byte "sa", 0
+	_lit38 byte "max(10, 25) = ", 0
+	_lit39 byte "after swap: a = ", 0
+	_lit40 byte ", b = ", 0
+	_lit48 byte "Sum of squares 1..10: ", 0
+	_lit55 byte "hello", 0
 	_lit56 byte "asda", 0
 	_lit57 byte "asda", 0
-	_lit58 byte "asd", 0
-	_lit59 byte "is equal", 0
-	_lit60 byte 0
-	_lit67 byte 0
-	_lit69 byte 0
+	_lit58 byte "asda", 0
+	_lit59 byte "asd", 0
+	_lit60 byte "is equal", 0
+	_lit61 byte "not equal", 0
+	_lit71 byte 0
+	_lit73 byte 0
 
 .data
 	v_funci dword 0
@@ -80,6 +80,11 @@ rt_strcmp PROTO :DWORD, :DWORD
 	mov v_funcnow, eax
 	push 10
 	push 1
+	push 1
+	pop ebx
+	pop eax
+	sub eax, ebx
+	push eax
 	pop ebx
 	pop eax
 	xor edx, edx
@@ -100,7 +105,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	f_fi ENDP
 	; ======== main ========
 	main PROC C USES ebx
-	push offset _lit16
+	push offset _lit17
 	pop eax
 	mov v_xyx, eax
 	call rt_date
@@ -111,10 +116,10 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push eax
 	pop eax
 	mov v_now, eax
-	push offset _lit23
+	push offset _lit24
 	call f_fi
 	push eax
-	push offset _lit24
+	push offset _lit25
 	call f_fi
 	push eax
 	pop ebx
@@ -125,11 +130,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push eax
 	pop eax
 	mov v_name, eax
-	push v_name
-	call rt_tell
-	push eax
-	pop eax
-	push offset _lit25
+	push offset _lit26
 	call rt_logStr
 	push eax
 	pop eax
@@ -137,7 +138,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	call rt_logLineStr
 	push eax
 	pop eax
-	push offset _lit26
+	push offset _lit27
 	call rt_logStr
 	push eax
 	pop eax
@@ -151,7 +152,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push 0
 	pop eax
 	mov v_gb, eax
-	push offset _lit32
+	push offset _lit33
 	call f_fi
 	push eax
 	pop eax
@@ -162,7 +163,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push 25
 	pop eax
 	mov v_y, eax
-	push offset _lit37
+	push offset _lit38
 	call rt_logStr
 	push eax
 	pop eax
@@ -176,7 +177,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push offset v_x
 	push offset v_y
 	call rt_swap
-	push offset _lit38
+	push offset _lit39
 	call rt_logStr
 	push eax
 	pop eax
@@ -184,7 +185,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	call rt_logUns
 	push eax
 	pop eax
-	push offset _lit39
+	push offset _lit40
 	call rt_logStr
 	push eax
 	pop eax
@@ -199,9 +200,6 @@ rt_strcmp PROTO :DWORD, :DWORD
 	pop eax
 	mov v_i, eax
 	push 2
-	pop eax
-	neg eax
-	push eax
 	pop eax
 	mov repcnt_1, eax
 rep_1:
@@ -240,7 +238,7 @@ pwe_2:
 	dec repcnt_1
 	jmp rep_1
 endrep_1:
-	push offset _lit47
+	push offset _lit48
 	call rt_logStr
 	push eax
 	pop eax
@@ -260,17 +258,13 @@ cycle_3:
 	pop ebx
 	pop eax
 	cmp eax, ebx
-	setg al
+	setl al
 	movzx eax, al
 	push eax
 	pop eax
 	test eax, eax
 	jz endcycle_3
-	push v_j
-	call rt_logInt
-	push eax
-	pop eax
-	push offset _lit54
+	push offset _lit55
 	call rt_logStr
 	push eax
 	pop eax
@@ -284,8 +278,8 @@ cycle_3:
 	mov v_j, eax
 	jmp cycle_3
 endcycle_3:
-	push offset _lit55
 	push offset _lit56
+	push offset _lit57
 	pop ebx
 	pop eax
 	push ebx
@@ -295,8 +289,8 @@ endcycle_3:
 	sete al
 	movzx eax, al
 	push eax
-	push offset _lit57
 	push offset _lit58
+	push offset _lit59
 	pop ebx
 	pop eax
 	push ebx
@@ -318,13 +312,13 @@ endcycle_3:
 	pop eax
 	test eax, eax
 	jz else_4
-	push offset _lit59
+	push offset _lit60
 	call rt_logLineStr
 	push eax
 	pop eax
 	jmp endif_4
 else_4:
-	push offset _lit60
+	push offset _lit61
 	call rt_logLineStr
 	push eax
 	pop eax
@@ -348,10 +342,25 @@ endif_4:
 	call rt_logLineUns
 	push eax
 	pop eax
-	push offset _lit67
+	push 100
+	push 2
+	push 2
+	pop ebx
+	pop eax
+	sub eax, ebx
+	push eax
+	pop ebx
+	pop eax
+	cdq
+	idiv ebx
+	push eax
+	call rt_logLineInt
+	push eax
+	pop eax
+	push offset _lit71
 	pop eax
 	mov v_namea, eax
-	push offset _lit69
+	push offset _lit73
 	push v_name
 	pop ebx
 	pop eax

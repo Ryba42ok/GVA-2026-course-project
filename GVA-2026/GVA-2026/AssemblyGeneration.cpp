@@ -11,8 +11,7 @@ namespace Generation {
 	std::ofstream* stream = nullptr;
 
 	namespace {
-		const char* RUNTIME_LIB = "StandartLib.lib";
-		const bool  UNTIL_MEANS_WHILE = false;      
+		const char* RUNTIME_LIB = "StandartLib.lib";    
 
 		enum class DT { INT, UNS, STR };
 
@@ -21,7 +20,7 @@ namespace Generation {
 		int  lexSize() { return L->lt.size; }
 		char lx(int i) { return (i >= 0 && i < lexSize()) ? L->lt.table[i].lexema : '\0'; }
 		int  tiIdx(int i) { return L->lt.table[i].idxTI; }
-		// ПРЕДПОЛОЖЕНИЕ: число аргументов вызова '@N' лежит в idxTI лексемы '@'
+
 		int  callArgs(int i) { return L->lt.table[i].idxTI; }
 
 		int  idCount() { return L->it.size; }
@@ -35,9 +34,12 @@ namespace Generation {
 
 		DT dtype(const IT::Entry& e) {
 			switch (e.iddatatype) {
-			case IT::IDDATATYPE::STR: return DT::STR;
-			case IT::IDDATATYPE::UNSINT: return DT::UNS;
-			default:                  return DT::INT;
+			case IT::IDDATATYPE::STR: 
+				return DT::STR;
+			case IT::IDDATATYPE::UNSINT: 
+				return DT::UNS;
+			default: 
+				return DT::INT;
 			}
 		}
 		std::string idStr(const IT::Entry& e) { return std::string(e.id); }
@@ -94,9 +96,6 @@ namespace Generation {
 			return "rt_" + name;   // tell, date, time
 		}
 
-		// ====================================================================
-		//  Токены выражения (общий вид для готовой ПОЛИЗ и для инфиксных выражений)
-		// ====================================================================
 		struct Tok { char lex; int ti; int n; };
 
 		std::vector<Tok> readRPN(int a, int b) {
@@ -154,7 +153,7 @@ namespace Generation {
 				}
 				else if (c == 'l') { out.push_back({ 'l', tiIdx(pos), 0 }); pos++; }
 				else if (c == 'i') {
-					if (lx(pos + 1) == '(' && pos + 1 < end) {      // вызов f(a, b, ...)
+					if (lx(pos + 1) == '(' && pos + 1 < end) {
 						int fti = tiIdx(pos);
 						pos += 2;
 						out.push_back({ 'i', fti, 0 });
@@ -415,7 +414,7 @@ namespace Generation {
 			std::string s = std::to_string(id);
 			emit("while_" + s + ":");
 			genRPN(readRPN(i + 1, b));
-			emit(std::string("pop eax\ntest eax, eax\n") + (UNTIL_MEANS_WHILE ? "jz" : "jnz") + " endwhile_" + s);
+			emit(std::string("pop eax\ntest eax, eax\n") + (true ? "jz" : "jnz") + " endwhile_" + s);
 			blocks.push_back({ 'W', id, "", "" });
 			return b;
 		}
@@ -424,27 +423,27 @@ namespace Generation {
 		// Граница условия/шага: условие заканчивается ПОСЛЕДНИМ логическим оператором.
 		int genCycle(int i) {
 			int b = findChar(i, '{');
+			int close = b - 1;                                   // ')'
 			int id = nextId();
 			std::string s = std::to_string(id);
-			int a = i + 1;                                    // переменная-счётчик (init)
-			int lastLogic = -1;
-			for (int k = a + 1; k < b; k++)
-				if (lx(k) && strchr("><q!#mjky", lx(k))) lastLogic = k;
-
-			emit("cycle_" + s + ":");
-			if (lastLogic >= 0) {
-				genRPN(readRPN(a + 1, lastLogic + 1));
-				emit("pop eax\ntest eax, eax\njz endcycle_" + s);
+			int c1 = -1, c2 = -1, depth = 0;
+			for (int k = i + 2; k < close; k++) {                // запятые верхнего уровня
+				if (lx(k) == '(') depth++;
+				else if (lx(k) == ')') depth--;
+				else if (lx(k) == ',' && depth == 0) {
+					if (c1 < 0) c1 = k; else if (c2 < 0) c2 = k;
+				}
 			}
+			if (lx(i + 3) == '=')                                // cycle(j = 0, ...)
+				genAssign(tiIdx(i + 2), infixToRPN(i + 4, c1));
+			emit("cycle_" + s + ":");
+			genRPN(infixToRPN(c1 + 1, c2));
+			emit("pop eax\ntest eax, eax\njz endcycle_" + s);
 			Block blk{ 'C', id, "", "" };
-			int stepStart = lastLogic + 1;
-			if (lastLogic >= 0 && stepStart < b && lx(stepStart) == 'i') {
-				std::ostringstream tmp;
-				std::ostringstream* saved = O;
-				O = &tmp;
-				genAssign(tiIdx(stepStart), readRPN(stepStart + 1, b));
-				O = saved;
-				blk.step = tmp.str();
+			if (lx(c2 + 2) == '=') {                             // шаг: j = j + 1
+				std::ostringstream tmp; std::ostringstream* saved = O; O = &tmp;
+				genAssign(tiIdx(c2 + 1), infixToRPN(c2 + 3, close));
+				O = saved; blk.step = tmp.str();
 			}
 			blocks.push_back(blk);
 			return b;

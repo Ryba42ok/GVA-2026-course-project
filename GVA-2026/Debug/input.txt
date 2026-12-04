@@ -4,7 +4,7 @@ function uns integer func(integer a)
 {
 	declare uns integer i = 100u;
 	declare string now = time();
-	back 10u / ((1u));
+	back 10u / ((1u - 1u));
 }
 
 
@@ -21,7 +21,7 @@ declare string now = time();
 
 	
 	declare string name = fi("a") + fi("b");
-	tell(name);
+	$tell(name);
 
 log("Date:     ");
 logLine(today);
@@ -54,7 +54,7 @@ logLine(y);
 declare uns integer total = 0u;
 declare uns integer i = 0d1u;
 
-repeat -2 times {
+repeat 2 times {
     		total = total + i ^^ 2u;
     		i = i + 1u;
 }
@@ -63,10 +63,9 @@ logLine(total);
 
 declare integer minusSum = 0d2147483647;
 declare integer j= 0;
-cycle(j, j > 9, j = j + 1)
+cycle(j, j < 9, j = j + 1)
 {
-log(j); 
-log (" ");
+log("hello");
 }
 
 
@@ -74,7 +73,7 @@ if ("asda" == "asda" and  ("asda" == "asd")) {
 		logLine("is equal"); 
 } 
 otherwise {
-		logLine("");
+		logLine("not equal");
 }
 	
 
@@ -85,7 +84,9 @@ logLine(bitOperation);
 
 declare uns integer mask = 0o37777777777u;
 
-logLine(mask);	
+
+logLine(mask);
+logLine(100 / (2 - 2));	
 
 declare string namea = "";
 declare string greeting = "" + name;
