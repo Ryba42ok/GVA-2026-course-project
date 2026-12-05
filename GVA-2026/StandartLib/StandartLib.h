@@ -37,14 +37,12 @@ namespace gva_std {
 	inline int          min(int a, int b) { return (a < b) ? a : b; }
 	inline unsigned int min(unsigned int a, unsigned int b) { return (a < b) ? a : b; }
 
-	// ввод строки с клавиатуры
 	inline std::string tell() {
 		std::string input;
 		std::getline(std::cin, input);
 		return input;
 	}
 
-	// вывод без перевода строки (flush - программа завершается через ExitProcess)
 	inline std::string log(int value) {
 		std::string out = std::to_string(value);
 		std::cout << out << std::flush;
@@ -59,8 +57,12 @@ namespace gva_std {
 		std::cout << value << std::flush;
 		return value;
 	}
-
-	// вывод с переводом строки
+	inline std::string log(char value) {
+		std::string out(1, value);
+		std::cout << out << std::flush;
+		return out;
+	}
+	
 	inline std::string logLine(int value) {
 		std::string out = log(value);
 		std::cout << '\n' << std::flush;
@@ -72,6 +74,11 @@ namespace gva_std {
 		return out;
 	}
 	inline std::string logLine(const std::string& value) {
+		std::string out = log(value);
+		std::cout << '\n' << std::flush;
+		return out;
+	}
+	inline std::string logLine(char value) {
 		std::string out = log(value);
 		std::cout << '\n' << std::flush;
 		return out;

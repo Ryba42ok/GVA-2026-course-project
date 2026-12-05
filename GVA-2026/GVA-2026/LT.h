@@ -9,6 +9,7 @@
 #define LEX_FUNC        'f'
 #define LEX_UNS         'u'
 #define LEX_TYPE        't'
+#define LEX_STRUCTURE   'z'
                             
 #define LEX_DECLARE    'd'  
 #define LEX_BASE       'b'  
@@ -43,6 +44,7 @@
 #define LEX_XOR        '^'
 #define LEX_NOT        '~'
 #define LEX_UNARMIN    's'
+#define LEX_DOT        '.'
 
 //#define LEX_PLUSEQ       'P'
 //#define LEX_MINUSEQ      'M'

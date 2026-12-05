@@ -49,7 +49,7 @@ namespace Error
         ERROR_ENTRY(419, "недопустимое значение типа uns integer"), ERROR_ENTRY(420, "repeat не принимает строкового аргумента"),
         ERROR_ENTRY(421, "until не принимает строкового аргумена"),ERROR_ENTRY(422, "cycle не принимает строкового аргумента"),
         ERROR_ENTRY(423, "—равнение операндов разных типов"),ERROR_ENTRY(424, "Ѕитова€ операци€ не может работать со строкой"),
-        ERROR_ENTRY(425, "недопустимое значение типа uns integer"),ERROR_ENTRY(426, "недопустимое значение типа uns integer"),
+        ERROR_ENTRY(425, "GVA-2026 не поддерживает арифметических операций с типом symbol"),ERROR_ENTRY(426, "repeat должен выполн€тьс€ хот€ бы 1 раз"),
         ERROR_ENTRY(427, "недопустимое значение типа uns integer"),ERROR_ENTRY(428, "недопустимое значение типа uns integer"),
         ERROR_ENTRY(429, "недопустимое значение типа uns integer"),
         ERROR_ENTRY_NODEF10(430), ERROR_ENTRY_NODEF10(440), ERROR_ENTRY_NODEF10(450), ERROR_ENTRY_NODEF10(460), ERROR_ENTRY_NODEF10(470), ERROR_ENTRY_NODEF10(480), ERROR_ENTRY_NODEF10(490),
@@ -66,7 +66,7 @@ namespace Error
         ERROR_ENTRY_NODEF(608),
         ERROR_ENTRY(609, "ќшибка в логической операции (and/or)"),
         ERROR_ENTRY(610, "ќшибка в условии"),
-        ERROR_ENTRY_NODEF(611),ERROR_ENTRY_NODEF(612),ERROR_ENTRY_NODEF(613),ERROR_ENTRY_NODEF(614),ERROR_ENTRY_NODEF(615),ERROR_ENTRY_NODEF(616),ERROR_ENTRY_NODEF(617),ERROR_ENTRY_NODEF(618),ERROR_ENTRY_NODEF(619),
+        ERROR_ENTRY_NODEF(611),ERROR_ENTRY_NODEF(612),ERROR_ENTRY_NODEF(613),ERROR_ENTRY_NODEF(614),ERROR_ENTRY_NODEF(615),ERROR_ENTRY_NODEF(616),ERROR_ENTRY_NODEF(617),ERROR_ENTRY_NODEF(618),ERROR_ENTRY(619, "ќшибка синтаксического анализа"),
         ERROR_ENTRY_NODEF10(620), ERROR_ENTRY_NODEF10(630), ERROR_ENTRY_NODEF10(640), ERROR_ENTRY_NODEF10(650),
         ERROR_ENTRY_NODEF10(660), ERROR_ENTRY_NODEF10(670), ERROR_ENTRY_NODEF10(680), ERROR_ENTRY_NODEF10(690),
         ERROR_ENTRY_NODEF100(700), ERROR_ENTRY_NODEF100(800), ERROR_ENTRY_NODEF100(900)

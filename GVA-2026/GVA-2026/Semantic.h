@@ -11,4 +11,4 @@ struct ScopeBlock
 	std::set<std::string> locals;
 };
 
-void SemanticCheck(Lexer::LEX& tables);
+bool SemanticCheck(Lexer::LEX& tables, Log::LOG log);

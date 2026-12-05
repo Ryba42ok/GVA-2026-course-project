@@ -233,12 +233,17 @@ namespace Log {
                 }
                 else if (e.iddatatype == IT::STR)
                 {
-                    *log.stream << "строковой литерал '";
+                    *log.stream << "строковой литерал ";
                     for (int k = 0; k < e.value.vstr->len; k++)
                     {
                         *log.stream << e.value.vstr->str[k];
                     }
-                    *log.stream << "'";
+                }
+                else if (e.iddatatype == IT::CH)
+                {
+                    *log.stream << "символьный литерал '";
+                        *log.stream << (unsigned char)e.value.vint << "\'";
+                    
                 }
                 else if (e.iddatatype == IT::UNSINT)
                 {

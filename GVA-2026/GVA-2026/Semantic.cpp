@@ -14,9 +14,9 @@ std::string getCleanId(std::string itId, std::string currentFuncName, bool inFun
 	}
 	return itId;
 }
-void checkNumberBounds(IT::Entry& e, int line, bool isNegative) {
+bool checkNumberBounds(IT::Entry& e, int line, bool isNegative, Log::LOG log) {
 	if (e.idtype != IT::L)
-		return;
+		return false;
 
 	long long val = (e.value.vint);
 	if (isNegative && val > 0)
@@ -24,20 +24,35 @@ void checkNumberBounds(IT::Entry& e, int line, bool isNegative) {
 
 	if (e.iddatatype == IT::INT)
 	{
-		if (val < (INT_MIN) || val > (INT_MAX))
-			throw ERROR_THROW_IN(418, line, 0);
+		if (val < (INT_MIN) || val >(INT_MAX))
+		{
+			Log::WriteError(log, Error::getterrorin(418, line, 0));
+			return false;
+		}
 	}
 	else if (e.iddatatype == IT::UNSINT)
 	{
-		if (isNegative || val < 0 || val > 4294967295 )
-			throw ERROR_THROW_IN(419, line, 0);
+		if (isNegative || val < 0 || val > 4294967295)
+		{
+			Log::WriteError(log, Error::getterrorin(419, line, 0));
+			return false;
+		}
 	}
+	else if (e.iddatatype == IT::CH) 
+	{ 
+		if (isNegative) {
+			return false; 
+		} 
+	}
+
+	return true;
 };
 
 
 
-void SemanticCheck(Lexer::LEX& tables)
+bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 {
+	bool isValid = true;
 	int braceDepth = 0;
 
 	int baseCount = 0;
@@ -55,9 +70,9 @@ void SemanticCheck(Lexer::LEX& tables)
 	typedef std::vector<ParamAllowedTypes> FuncSignature;
 
 	std::map<std::string, FuncSignature> stdLibSignatures = {
-		{ "log",     { { IT::STR, IT::INT, IT::UNSINT } } },
-		{ "logLine", { { IT::STR, IT::INT, IT::UNSINT } } },
-		{ "tell",    { { IT::STR, IT::INT, IT::UNSINT } } },
+		{ "log",     { { IT::STR, IT::INT, IT::UNSINT, IT::CH } } },
+		{ "logLine", { { IT::STR, IT::INT, IT::UNSINT, IT::CH } } },
+		{ "tell",    { { IT::STR, IT::INT, IT::UNSINT, IT::CH } } },
 		{ "date",    {} },
 		{ "time",    {} },
 		{ "swap",    { { IT::INT, IT::UNSINT }, { IT::INT, IT::UNSINT } } },
@@ -88,7 +103,8 @@ void SemanticCheck(Lexer::LEX& tables)
 			baseCount++;
 			if (baseCount > 1)
 			{
-				throw ERROR_THROW_IN(402, lt.table[i].sn, 0);
+				Log::WriteError(log, Error::getterrorin(402, lt.table[i].sn, 0));
+				isValid = false;
 			}
 			currentLocals.clear();
 			currentFuncType = IT::INT;
@@ -115,11 +131,13 @@ void SemanticCheck(Lexer::LEX& tables)
 					}
 					if (!scopes.back().insert(name).second)
 					{
-						throw ERROR_THROW_IN(407, lt.table[i].sn, 0);
+						Log::WriteError(log, Error::getterrorin(407, lt.table[i].sn, 0));
+						isValid = false;
 					}
 					if (globalVars.count(name))
 					{
-						throw ERROR_THROW_IN(408, lt.table[i].sn, 0);
+						Log::WriteError(log, Error::getterrorin(408, lt.table[i].sn, 0));
+						isValid = false;
 					}
 				}
 				else
@@ -127,7 +145,8 @@ void SemanticCheck(Lexer::LEX& tables)
 					if (!globalVars.insert(name).second)
 					{
 						
-						throw ERROR_THROW_IN(407, lt.table[i].sn, 0);
+						Log::WriteError(log, Error::getterrorin(407, lt.table[i].sn, 0));
+						isValid = false;
 					}
 				}
 			}
@@ -158,7 +177,10 @@ void SemanticCheck(Lexer::LEX& tables)
 			{
 				funcKey = it.table[lt.table[idIndx].idxTI].id;
 				if (!declaredFuncs.insert(funcKey).second)
-					throw ERROR_THROW_IN(407, lt.table[i].sn, 0);
+				{
+					Log::WriteError(log, Error::getterrorin(407, lt.table[i].sn, 0));
+					isValid = false;
+				}
 			}
 
 			inFunction = true;
@@ -180,9 +202,15 @@ void SemanticCheck(Lexer::LEX& tables)
 						std::string cleanParam = getCleanId(pe.id, currentFuncName, true);
 
 						if (globalVars.count(cleanParam))
-							throw ERROR_THROW_IN(408, lt.table[p].sn, 0);
+						{
+							Log::WriteError(log, Error::getterrorin(408, lt.table[i].sn, 0));
+							isValid = false;
+						}
 						if (!funcParams.insert(cleanParam).second)
-							throw ERROR_THROW_IN(407, lt.table[p].sn, 0);
+						{
+							Log::WriteError(log, Error::getterrorin(407, lt.table[i].sn, 0));
+							isValid = false;
+						}
 
 						paramTypes.push_back({ pe.iddatatype });
 					}
@@ -230,7 +258,8 @@ void SemanticCheck(Lexer::LEX& tables)
 		{
 			if (!inFunction)
 			{
-				throw ERROR_THROW_IN(412, lt.table[i].sn, 0);
+				Log::WriteError(log, Error::getterrorin(412, lt.table[i].sn, 0));
+				isValid = false;
 			}
 			if (i + 2 < lt.size && lt.table[i + 1].idxTI != TI_NULLIDX)
 			{
@@ -246,7 +275,8 @@ void SemanticCheck(Lexer::LEX& tables)
 						IT::IDDATATYPE rightType = it.table[lt.table[k].idxTI].iddatatype;
 						if (currentFuncType != rightType)
 						{
-							throw ERROR_THROW_IN(411, lt.table[k].sn, 0);
+							Log::WriteError(log, Error::getterrorin(411, lt.table[i].sn, 0));
+							isValid = false;
 						}
 					}
 				}
@@ -298,7 +328,10 @@ void SemanticCheck(Lexer::LEX& tables)
 				{
 					IT::Entry e = it.table[lt.table[j].idxTI];
 					if ((e.iddatatype == IT::INT || e.iddatatype == IT::UNSINT) && e.value.vint == 0)
-						throw ERROR_THROW_IN(417, lt.table[i].sn, 0);
+					{
+						Log::WriteError(log, Error::getterrorin(417, lt.table[i].sn, 0));
+						isValid = false;
+					}
 				}
 			}
 			break;
@@ -308,8 +341,21 @@ void SemanticCheck(Lexer::LEX& tables)
 			if (i > 0 && lt.table[i - 1].idxTI != TI_NULLIDX)
 			{
 				bool isBitOp = false;
+				bool hasSym = false, hasArith = false;
 				IT::IDDATATYPE leftType = it.table[lt.table[i - 1].idxTI].iddatatype;
-				for (int k = i + 1; k < lt.size; k++)
+
+				int exprEnd = i + 1, depth = 0;
+				while (exprEnd < lt.size)
+				{
+					char l = lt.table[exprEnd].lexema;
+					if (l == LEX_SEMICOLON || l == LEX_LEFTBRACE) break;
+					if (l == LEX_LEFTHESIS) depth++;
+					else if (l == LEX_RIGHTHESIS) { if (depth == 0) break; depth--; }
+					else if (l == LEX_COMMA && depth == 0) break;
+					exprEnd++;
+				}
+
+				for (int k = i + 1; k < exprEnd; k++)
 				{
 					char lex = lt.table[k].lexema;
 					if (lex == LEX_SEMICOLON)
@@ -318,36 +364,68 @@ void SemanticCheck(Lexer::LEX& tables)
 					{
 						isBitOp = true;
 					}
+
+					if (lex == LEX_PLUS || lex == LEX_MINUS || lex == LEX_STAR || lex == LEX_DIRSLASH ||
+						lex == LEX_DEGREE || lex == LEX_AND || lex == LEX_OR || lex == LEX_XOR || lex == LEX_NOT)
+						hasArith = true;
+
+					if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX &&
+						it.table[lt.table[k].idxTI].iddatatype == IT::CH)
+						hasSym = true;
+
 					if (lt.table[k].idxTI != TI_NULLIDX && it.table[lt.table[k].idxTI].idtype == IT::P)
 						continue;
 
 					if (lt.table[k].idxTI != TI_NULLIDX && it.table[lt.table[k].idxTI].idtype == IT::P)
 						continue;
+
+					
 
 					if (lex == LEX_ID && k + 1 < lt.size && lt.table[k + 1].lexema == LEX_LEFTHESIS)
 					{
-						k += 2; // встаём на первый токен после открывающей '('
+						// тип возврата функции сравниваем с левой частью
+						IT::IDDATATYPE retType = it.table[lt.table[k].idxTI].iddatatype;
+						if (isBitOp && retType == IT::STR)
+						{
+							Log::WriteError(log, Error::getterrorin(424, lt.table[i].sn, 0));
+							isValid = false;
+						}
+
+						if (hasSym && hasArith)
+						{
+							Log::WriteError(log, Error::getterrorin(425, lt.table[i].sn, 0));
+							isValid = false;
+						}
+
+						if (leftType != retType)
+						{
+							Log::WriteError(log, Error::getterrorin(410, lt.table[i].sn, 0));
+							isValid = false;
+						}
+
+						k += 2;
 						int callDepth = 1;
 						while (k < lt.size && callDepth > 0)
 						{
-							if (lt.table[k].lexema == LEX_LEFTHESIS)
-								callDepth++;
-							else if (lt.table[k].lexema == LEX_RIGHTHESIS)
-								callDepth--;
+							if (lt.table[k].lexema == LEX_LEFTHESIS) callDepth++;
+							else if (lt.table[k].lexema == LEX_RIGHTHESIS) callDepth--;
 							k++;
 						}
-						k--; // компенсируем k++ на следующей итерации цикла for
+						k--;
 						continue;
 					}
-
 					if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 					{
 						IT::IDDATATYPE rightType = it.table[lt.table[k].idxTI].iddatatype;
 						if (isBitOp && rightType == IT::STR)
-							throw ERROR_THROW_IN(424, lt.table[k].sn, 0);
+						{
+							Log::WriteError(log, Error::getterrorin(424, lt.table[i].sn, 0));
+							isValid = false;
+						}
 						if (leftType != rightType)
 						{
-							throw ERROR_THROW_IN(410, lt.table[k].sn, 0);
+							Log::WriteError(log, Error::getterrorin(410, lt.table[i].sn, 0));
+							isValid = false;
 						}
 						
 					}
@@ -384,7 +462,8 @@ void SemanticCheck(Lexer::LEX& tables)
 			if (i + 1 < lt.size && lt.table[i + 1].lexema == LEX_LEFTHESIS)
 			{
 				if (!declaredFuncs.count(rawId) && it.table[lt.table[i].idxTI].idtype != IT::STDL) {
-					throw ERROR_THROW_IN(406, ent.sn, 0);
+					Log::WriteError(log, Error::getterrorin(406, lt.table[i].sn, 0));
+					isValid = false;
 				}
 
 				auto sigIt = funcSignatures.find(rawId);
@@ -438,14 +517,16 @@ void SemanticCheck(Lexer::LEX& tables)
 
 					if (actualArgTypes.size() != expected.size())
 					{
-						throw ERROR_THROW_IN(415, ent.sn, 0);
+						Log::WriteError(log, Error::getterrorin(415, lt.table[i].sn, 0));
+						isValid = false;
 					}
 
 					for (int idx = 0; idx < expected.size(); ++idx)
 					{
 						if (expected[idx].count(actualArgTypes[idx]) == 0)
 						{
-							throw ERROR_THROW_IN(416, ent.sn, 0);
+							Log::WriteError(log, Error::getterrorin(416, lt.table[i].sn, 0));
+							isValid = false;
 						}
 					}
 				}
@@ -464,7 +545,8 @@ void SemanticCheck(Lexer::LEX& tables)
 				}
 
 				if (!isDeclaredVar) {
-					throw ERROR_THROW_IN(406, ent.sn, 0);
+					Log::WriteError(log, Error::getterrorin(406, lt.table[i].sn, 0));
+					isValid = false;
 				}
 			}
 
@@ -493,7 +575,10 @@ void SemanticCheck(Lexer::LEX& tables)
 					}
 				}
 
-				checkNumberBounds(it.table[ent.idxTI], ent.sn, isNegative);
+				if (!checkNumberBounds(it.table[ent.idxTI], ent.sn, isNegative, log))
+				{
+					isValid = false;
+				}
 			}
 			break;
 		}
@@ -505,9 +590,18 @@ void SemanticCheck(Lexer::LEX& tables)
 				char lex = lt.table[k].lexema;
 				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 				{
+					
 					IT::Entry e = it.table[lt.table[k].idxTI];
-					if (e.iddatatype == IT::STR)
-						throw ERROR_THROW_IN(420, lt.table[k].sn, 0);
+					if (e.value.vint < 1)
+					{
+						Log::WriteError(log, Error::getterrorin(426, lt.table[i].sn, 0));
+						isValid = false;
+					}
+					if (e.iddatatype == IT::STR || e.iddatatype == IT::CH)
+					{
+						Log::WriteError(log, Error::getterrorin(420, lt.table[i].sn, 0));
+						isValid = false;
+					}
 				}
 				k++;
 			}
@@ -522,8 +616,11 @@ void SemanticCheck(Lexer::LEX& tables)
 				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 				{
 					IT::Entry e = it.table[lt.table[k].idxTI];
-					if (e.iddatatype == IT::STR)
-						throw ERROR_THROW_IN(421, lt.table[k].sn, 0);
+					if (e.iddatatype == IT::STR || e.iddatatype == IT::CH)
+					{
+						Log::WriteError(log, Error::getterrorin(421, lt.table[i].sn, 0));
+						isValid = false;
+					}
 				}
 				k++;
 			}
@@ -549,9 +646,13 @@ void SemanticCheck(Lexer::LEX& tables)
 					}
 					else if (condType != e.iddatatype)
 					{
-						bool bothNumeric = (condType != IT::STR && e.iddatatype != IT::STR);
-						if (!bothNumeric)
-							throw ERROR_THROW_IN(423, lt.table[k].sn, 0);
+						auto isNum = [](IT::IDDATATYPE t) { return t == IT::INT || t == IT::UNSINT; };
+						bool compatible = (isNum(condType) && isNum(e.iddatatype));
+						if (!compatible)
+						{
+							Log::WriteError(log, Error::getterrorin(423, lt.table[i].sn, 0));
+							isValid = false;
+						}
 					}
 				}
 				k++;
@@ -567,8 +668,11 @@ void SemanticCheck(Lexer::LEX& tables)
 				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 				{
 					IT::Entry e = it.table[lt.table[k].idxTI];
-					if (e.iddatatype == IT::STR)
-						throw ERROR_THROW_IN(422, lt.table[k].sn, 0);
+					if (e.iddatatype == IT::STR || e.iddatatype == IT::CH)
+					{
+						Log::WriteError(log, Error::getterrorin(422, lt.table[i].sn, 0));
+						isValid = false;
+					}
 				}
 				k++;
 			}
@@ -582,8 +686,9 @@ void SemanticCheck(Lexer::LEX& tables)
 	}
 	if (baseCount == 0)
 	{
-		throw ERROR_THROW_IN(401, 0, 0);
+		Log::WriteError(log, Error::getterrorin(401, 0, 0));
+		isValid = false;
 	}
 
-	std::cout << "Без ошибок\n";
+	return isValid;
 }

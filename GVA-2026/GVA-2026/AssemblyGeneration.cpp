@@ -13,7 +13,7 @@ namespace Generation {
 	namespace {
 		const char* RUNTIME_LIB = "StandartLib.lib";    
 
-		enum class DT { INT, UNS, STR };
+		enum class DT { INT, UNS, STR, CH };
 
 		Lexer::LEX* L = nullptr;
 
@@ -34,11 +34,13 @@ namespace Generation {
 
 		DT dtype(const IT::Entry& e) {
 			switch (e.iddatatype) {
-			case IT::IDDATATYPE::STR: 
+			case IT::IDDATATYPE::STR:
 				return DT::STR;
-			case IT::IDDATATYPE::UNSINT: 
+			case IT::IDDATATYPE::UNSINT:
 				return DT::UNS;
-			default: 
+			case IT::IDDATATYPE::CH:
+				return DT::CH;
+			default:
 				return DT::INT;
 			}
 		}
@@ -47,9 +49,7 @@ namespace Generation {
 			return dtype(e) == DT::UNS ? (long long)(unsigned int)e.value.vint : (long long)e.value.vint;
 		}
 		std::string strVal(const IT::Entry& e) { return std::string(e.value.vstr->str); }
-		// ====================================================================
-
-		// ---------- имена в ассемблере (префиксы спасают от name/mask/basic и т.п.) ----------
+		
 		std::string asmName(int ti) {
 			const IT::Entry& e = ent(ti);
 			if (isParam(e)) return "p_" + idStr(e);
@@ -58,7 +58,6 @@ namespace Generation {
 		std::string asmFunc(int ti) { return "f_" + idStr(ent(ti)); }
 		std::string litName(int ti) { return "_lit" + std::to_string(ti); }
 
-		// ---------- вывод ----------
 		std::ostringstream code, ginit;
 		std::ostringstream* O = nullptr;
 		std::vector<std::string> extraData;
@@ -80,20 +79,21 @@ namespace Generation {
 			{"rt_logInt", 1}, {"rt_logUns", 1}, {"rt_logStr", 1},
 			{"rt_logLineInt", 1}, {"rt_logLineUns", 1}, {"rt_logLineStr", 1},
 			{"rt_tell", 1}, {"rt_date", 0}, {"rt_time", 0},
-			{"rt_swap", 2},                       // принимает АДРЕСА двух dword
+			{"rt_swap", 2},                    
 			{"rt_maxInt", 2}, {"rt_maxUns", 2}, {"rt_minInt", 2}, {"rt_minUns", 2},
-			{"rt_concat", 2},                     // (a, b) -> новая строка в eax
-			{"rt_strcmp", 2}                      // (a, b) -> eax <0, 0, >0
+			{"rt_concat", 2},                 
+			{"rt_strcmp", 2},
+			{"rt_logCh", 1}, {"rt_logLineCh", 1},
 		};
 
 		std::string stdTarget(const std::string& name, DT first) {
-			std::string sfx = first == DT::STR ? "Str" : first == DT::UNS ? "Uns" : "Int";
+			std::string sfx = first == DT::STR ? "Str" : first == DT::UNS ? "Uns" : first == DT::CH ? "Ch" : "Int";
 			if (name == "log")     return "rt_log" + sfx;
 			if (name == "logLine") return "rt_logLine" + sfx;
 			if (name == "max")     return "rt_max" + sfx;
 			if (name == "min")     return "rt_min" + sfx;
 			if (name == "swap")    return "rt_swap";
-			return "rt_" + name;   // tell, date, time
+			return "rt_" + name;
 		}
 
 		struct Tok { char lex; int ti; int n; };
@@ -105,7 +105,6 @@ namespace Generation {
 			return v;
 		}
 
-		// инфикс -> ПОЛИЗ в том же формате, что и у лексера: f a b @N, унарный минус 's'
 		struct InfixParser {
 			int pos, end;
 			std::vector<Tok> out;
@@ -115,15 +114,15 @@ namespace Generation {
 
 			static int prec(char c) {
 				switch (c) {
-				case 'k': return 1;                       // or
-				case 'j': return 2;                       // and
-				case 'o': return 3;                       // |
-				case '^': return 4;                       // xor
-				case '&': return 5;                       // &
+				case 'k': return 1;                       
+				case 'j': return 2;                       
+				case 'o': return 3;                       
+				case '^': return 4;                       
+				case '&': return 5;                       
 				case '>': case '<': case 'q': case '!': case '#': case 'm': return 6;
 				case '+': case '-': return 7;
 				case '*': case '/': return 8;
-				case 'p': return 9;                       // степень (правоассоциативна)
+				case 'p': return 9;
 				}
 				return 0;
 			}
@@ -170,7 +169,8 @@ namespace Generation {
 					}
 					else { out.push_back({ 'i', tiIdx(pos), 0 }); pos++; }
 				}
-				else if (pos < end) pos++;                         // неизвестная лексема - пропускаем
+				else if (pos < end) 
+					pos++;                        
 			}
 		};
 
@@ -184,10 +184,10 @@ namespace Generation {
 			switch (op) {
 			case '>': return uns ? "seta" : "setg";
 			case '<': return uns ? "setb" : "setl";
-			case '#': return uns ? "setae" : "setge";    // >=
-			case 'm': return uns ? "setbe" : "setle";    // <=
-			case 'q': return "sete";                     // ==
-			case '!': return "setne";                    // !=
+			case '#': return uns ? "setae" : "setge";   
+			case 'm': return uns ? "setbe" : "setle";   
+			case 'q': return "sete";                    
+			case '!': return "setne";                   
 			}
 			return nullptr;
 		}
@@ -195,12 +195,12 @@ namespace Generation {
 		
 		
 		DT genRPN(const std::vector<Tok>& rpn) {
-			std::vector<DT> ts;      // типы значений в стеке
-			std::vector<std::pair<int, size_t>> fs;   // (индекс функции, глубина стека типов в момент её появления)
+			std::vector<DT> ts;      
+			std::vector<std::pair<int, size_t>> fs;
 
 			for (const Tok& t : rpn) {
 				switch (t.lex) {
-				case 'l': {
+				case LEX_LITERAL: {
 					const IT::Entry& e = ent(t.ti);
 					DT d = dtype(e);
 					if (d == DT::STR) emit("push offset " + litName(t.ti));
@@ -208,7 +208,7 @@ namespace Generation {
 					ts.push_back(d);
 					break;
 				}
-				case 'i': {
+				case LEX_ID: {
 					const IT::Entry& e = ent(t.ti);
 					if (isFunc(e) || isStd(e)) { fs.push_back({ t.ti, ts.size() }); break; }
 					emit("push " + asmName(t.ti));
@@ -220,7 +220,7 @@ namespace Generation {
 					int fti = fs.back().first;
 					size_t base = fs.back().second;
 					fs.pop_back();
-					int n = (ts.size() > base) ? (int)(ts.size() - base) : 0;   // число аргументов
+					int n = (ts.size() > base) ? (int)(ts.size() - base) : 0;
 					const IT::Entry& f = ent(fti);
 					DT resType = dtype(f);
 					if (isStd(f)) {
@@ -229,13 +229,13 @@ namespace Generation {
 						emit("call " + stdTarget(nm, first));
 						if ((nm == "max" || nm == "min") && n > 0) resType = first;
 					}
-					else emit("call " + asmFunc(fti));      // stdcall: аргументы снимает вызываемая функция
+					else emit("call " + asmFunc(fti));     
 					ts.resize(ts.size() - n);
 					emit("push eax");
 					ts.push_back(resType);
 					break;
 				}
-				case 's':
+				case LEX_UNARMIN:
 					if (!ts.empty()) { emit("pop eax\nneg eax\npush eax"); ts.back() = DT::INT; }
 					break;
 				case '~':
@@ -251,12 +251,12 @@ namespace Generation {
 					DT a = ts.back(); ts.pop_back();
 					bool uns = (a == DT::UNS || b == DT::UNS);
 					DT res = uns ? DT::UNS : DT::INT;
-					emit("pop ebx\npop eax");                // ebx = правый, eax = левый
+					emit("pop ebx\npop eax");            
 
 					if (const char* cc = setcc(t.lex, uns)) {
 						if (a == DT::STR && b == DT::STR) {
 							emit("push ebx\npush eax\ncall rt_strcmp\ncmp eax, 0");
-							cc = setcc(t.lex, false);         // знаковое сравнение результата strcmp
+							cc = setcc(t.lex, false);       
 						}
 						else emit("cmp eax, ebx");
 						emit(std::string(cc) + " al\nmovzx eax, al\npush eax");
@@ -276,7 +276,7 @@ namespace Generation {
 						if (uns) emit("xor edx, edx\ndiv ebx\npush eax");
 						else     emit("cdq\nidiv ebx\npush eax");
 						break;
-					case 'p': {                                // eax ^ ebx
+					case 'p': {                              
 						int id = nextId();
 						std::string s = std::to_string(id);
 						emit("mov ecx, ebx\nmov ebx, eax\nmov eax, 1");
@@ -313,10 +313,10 @@ namespace Generation {
 	
 	
 		struct Block {
-			char kind;            // F функция, M main, I if, E else, W until, C cycle, R repeat
+			char kind;           
 			int  id;
-			std::string name;     // для F/M - имя PROC
-			std::string step;     // для C - код шага
+			std::string name;    
+			std::string step;    
 		};
 		std::vector<Block> blocks;
 
@@ -326,28 +326,31 @@ namespace Generation {
 			return k;
 		}
 
-		// f [u] t (i|b) ( [[u] t i , ...] ) {      -> возвращает индекс '{'
+		
 		int genFuncHeader(int i) {
 			int j = i + 1;
 			if (lx(j) == 'u') j++;
 			if (lx(j) == 't') j++;
 			bool isMain = (lx(j) == 'b');
 			int fti = isMain ? -1 : tiIdx(j);
-			j++;                                              // имя
+			j++;                                              
 			std::vector<int> params;
 			for (j++; j < lexSize() && lx(j) != ')'; j++)
 				if (lx(j) == 'i') params.push_back(tiIdx(j));
-			j++;                                              // ')'
+			j++;                                            
 			j = findChar(j, '{');
 
 			if (isMain) {
-				emit("; ======== main ========\nmain PROC C USES ebx\n; @@GLOBAL_INIT@@");
+				emit("; ======== main ========\nmain PROC C USES ebx\n"
+					"push 1251\ncall SetConsoleOutputCP\n"
+					"push 1251\ncall SetConsoleCP\n"
+					"; @@GLOBAL_INIT@@");
 				blocks.push_back({ 'M', 0, "main", "" });
 			}
 			else {
 				std::string name = asmFunc(fti);
 				std::string h = "; ======== " + idStr(ent(fti)) + " ========\n" + name + " PROC USES ebx";
-				// аргументы кладутся слева направо, поэтому в PROC перечисляем в обратном порядке
+				
 				for (int k = (int)params.size() - 1; k >= 0; k--)
 					h += std::string(h.find(',') == std::string::npos ? ", " : ", ") + asmName(params[k]) + ":DWORD";
 				emit(h);
@@ -356,7 +359,7 @@ namespace Generation {
 			return j;
 		}
 
-		// d [u] t i [= выражение] ;
+		
 		int genDeclaration(int i) {
 			int j = i + 1;
 			while (lx(j) == 'u' || lx(j) == 't') j++;
@@ -373,18 +376,17 @@ namespace Generation {
 			return end;
 		}
 
-		// f(...);  - инфиксный вызов-оператор
 		int genCallStmt(int i) {
 			int end = findChar(i, ';');
 			const IT::Entry& f = ent(tiIdx(i));
-			if (isStd(f) && idStr(f) == "swap") {              // swap меняет переменные -> нужны адреса
+			if (isStd(f) && idStr(f) == "swap") {              
 				for (int k = i + 2; k < end; k++)
 					if (lx(k) == 'i') emit("push offset " + asmName(tiIdx(k)));
 				emit("call rt_swap");
 			}
 			else {
 				genRPN(infixToRPN(i, end));
-				emit("pop eax");                               // результат вызова-оператора не нужен
+				emit("pop eax");                              
 			}
 			return end;
 		}
@@ -397,7 +399,7 @@ namespace Generation {
 			return end;
 		}
 
-		// ? cond {
+		
 		int genIf(int i) {
 			int b = findChar(i, '{');
 			int id = nextId();
@@ -407,7 +409,7 @@ namespace Generation {
 			return b;
 		}
 
-		// w cond {
+		
 		int genWhile(int i) {
 			int b = findChar(i, '{');
 			int id = nextId();
@@ -419,28 +421,26 @@ namespace Generation {
 			return b;
 		}
 
-		// c <init-id> <условие ПОЛИЗ> <шаг: id выражение ПОЛИЗ> {
-		// Граница условия/шага: условие заканчивается ПОСЛЕДНИМ логическим оператором.
 		int genCycle(int i) {
 			int b = findChar(i, '{');
-			int close = b - 1;                                   // ')'
+			int close = b - 1;                                   
 			int id = nextId();
 			std::string s = std::to_string(id);
 			int c1 = -1, c2 = -1, depth = 0;
-			for (int k = i + 2; k < close; k++) {                // запятые верхнего уровня
+			for (int k = i + 2; k < close; k++) {                
 				if (lx(k) == '(') depth++;
 				else if (lx(k) == ')') depth--;
 				else if (lx(k) == ',' && depth == 0) {
 					if (c1 < 0) c1 = k; else if (c2 < 0) c2 = k;
 				}
 			}
-			if (lx(i + 3) == '=')                                // cycle(j = 0, ...)
+			if (lx(i + 3) == '=')                                
 				genAssign(tiIdx(i + 2), infixToRPN(i + 4, c1));
 			emit("cycle_" + s + ":");
 			genRPN(infixToRPN(c1 + 1, c2));
 			emit("pop eax\ntest eax, eax\njz endcycle_" + s);
 			Block blk{ 'C', id, "", "" };
-			if (lx(c2 + 2) == '=') {                             // шаг: j = j + 1
+			if (lx(c2 + 2) == '=') {                           
 				std::ostringstream tmp; std::ostringstream* saved = O; O = &tmp;
 				genAssign(tiIdx(c2 + 1), infixToRPN(c2 + 3, close));
 				O = saved; blk.step = tmp.str();
@@ -465,7 +465,6 @@ namespace Generation {
 			return b;
 		}
 
-		// '}'  -> возвращает индекс последней обработанной лексемы
 		int genClose(int i) {
 			if (blocks.empty()) return i;
 			Block b = blocks.back();
@@ -473,10 +472,10 @@ namespace Generation {
 			std::string s = std::to_string(b.id);
 			switch (b.kind) {
 			case 'I':
-				if (lx(i + 1) == 'e') {                       // } e {
+				if (lx(i + 1) == 'e') {                       
 					emit("jmp endif_" + s + "\nelse_" + s + ":");
 					blocks.push_back({ 'E', b.id, "", "" });
-					return i + 2;                              // пропускаем 'e' и '{'
+					return i + 2;                             
 				}
 				emit("else_" + s + ":");
 				break;
@@ -508,9 +507,7 @@ namespace Generation {
 			if (p != std::string::npos) text.replace(p, marker.size(), with);
 		}
 
-	} // anonymous namespace
-
-	// ========================================================================
+	} 
 	void generateAssembly(Lexer::LEX lex) {
 		stream = new std::ofstream();
 		stream->open("../asm/assembly.asm");
@@ -529,25 +526,25 @@ namespace Generation {
 		labelId = 0;
 
 		for (int i = 0; i < lexSize(); i++) {
-			O = blocks.empty() ? &ginit : &code;      // глобальные инициализации уйдут в начало main
+			O = blocks.empty() ? &ginit : &code;      
 			switch (lx(i)) {
-			case 'f': O = &code; i = genFuncHeader(i); break;
-			case 'd': i = genDeclaration(i); break;
-			case 'i':
+			case LEX_FUNC: O = &code; i = genFuncHeader(i); break;
+			case LEX_DECLARE: i = genDeclaration(i); break;
+			case LEX_ID:
 				if (lx(i + 1) == '=') i = genAssignStmt(i);
 				else if (lx(i + 1) == '(') i = genCallStmt(i);
 				break;
-			case 'r': i = genReturn(i); break;
-			case '?': i = genIf(i); break;
-			case 'w': i = genWhile(i); break;
-			case 'c': i = genCycle(i); break;
-			case 'g': i = genRepeat(i); break;
-			case '}': i = genClose(i); break;
+			case LEX_RETURN: i = genReturn(i); break;
+			case LEX_IF: i = genIf(i); break;
+			case LEX_UNTIL: i = genWhile(i); break;
+			case LEX_CYCLE: i = genCycle(i); break;
+			case LEX_REPEAT: i = genRepeat(i); break;
+			case LEX_BRACELET: i = genClose(i); break;
 			default: break;
 			}
 		}
 
-		// ---------- .const / .data ----------
+		
 		std::ostringstream consts, datas;
 		for (int ti = 0; ti < idCount(); ti++) {
 			const IT::Entry& e = ent(ti);
@@ -564,7 +561,6 @@ namespace Generation {
 		}
 		for (auto& d : extraData) datas << "\t" << d << "\n";
 
-		// ---------- сборка файла ----------
 		std::string body = code.str();
 		replaceMarker(body, "\t; @@GLOBAL_INIT@@\n", ginit.str());
 
@@ -572,6 +568,8 @@ namespace Generation {
 		out << ".586\n.model flat, stdcall\n";
 		out << "includelib kernel32.lib\nincludelib " << RUNTIME_LIB << "\n\n";
 		out << "ExitProcess PROTO, dwExitCode:DWORD\n";
+		out << "SetConsoleOutputCP PROTO, :DWORD\n";
+		out << "SetConsoleCP PROTO, :DWORD\n";
 		for (const RtFunc& r : RT) {
 			out << r.name << " PROTO";
 			for (int k = 0; k < r.params; k++) out << (k ? ", :DWORD" : " :DWORD");

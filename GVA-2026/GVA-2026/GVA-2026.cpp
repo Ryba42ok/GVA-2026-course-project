@@ -1,11 +1,25 @@
 ﻿#include "stdafx.h"
 
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <Windows.h>
+
+#ifdef ERROR
+#undef ERROR
+#endif
+#ifdef IN
+#undef IN
+#endif
+#ifdef OUT
+#undef OUT
+#endif
 
 using namespace std;
 
 int _tmain(int argc, _TCHAR* argv[])
 {
-	setlocale(LC_ALL, ".1251");
+	SetConsoleOutputCP(1251);
+	SetConsoleCP(1251);
 
 	Log::LOG log = Log::INITLOG;
 	out::OUT out = out::INITOUT;
@@ -24,13 +38,8 @@ int _tmain(int argc, _TCHAR* argv[])
 
 		Lexer::LEX lex = Lexer::analyse(in, lt, it);
 
-		
-
-		
-
-		MFST_TRACE_START;  // заголовок трассировки
-
 		MFST::Mfst mfst(lex, GRB::getGreibach());  // создаём автомат
+		
 		
 
 		
@@ -40,24 +49,33 @@ int _tmain(int argc, _TCHAR* argv[])
 		if (syntaxLog.is_open()) {
 			oldCoutBuf = std::cout.rdbuf(syntaxLog.rdbuf());
 		}
-		mfst.start();                               // запускаем синтаксический анализ
-		mfst.savededucation();  // сохраняем дерево разбора
-		mfst.printrules();     // выводим правила вывода (отладка)
-
-		if (oldCoutBuf) {
-			std::cout.rdbuf(oldCoutBuf);
-			syntaxLog.close();
+		bool syntaxOk = mfst.start();
+		mfst.savededucation();
+		mfst.printrules();
+		if (oldCoutBuf) { std::cout.rdbuf(oldCoutBuf); syntaxLog.close(); }
+		if (!syntaxOk) {
+			const auto& d = mfst.diagnosis[0];
+			int line = (d.lenta_position >= 0 && d.lenta_position < lex.lt.size)
+				? lex.lt.table[d.lenta_position].sn : -1;
+			int errid = (d.nrule >= 0 && d.nrule < mfst.greibach.size)
+				? mfst.greibach.rules[d.nrule].iderror : 600;
+			throw ERROR_THROW_IN(errid, line, 0);
 		}
 		
 
-		Log::WriteLT(log, lt);
-		Log::WriteIT(log, it);
+		
+		
 		
 
-		SemanticCheck(lex);
+		if (!SemanticCheck(lex, log)) {
+			cout << "Ошибка семантического анализа\n";
+			return -1;
+		}
 
 		PolNot::PolishNotationAll(lt, it);
 
+		Log::WriteLT(log, lt);
+		Log::WriteIT(log, it);
 		
 		Generation::generateAssembly(lex);
 	}

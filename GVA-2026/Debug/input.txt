@@ -20,7 +20,7 @@ declare string today = date();
 declare string now = time();
 
 	
-	declare string name = fi("a") + fi("b");
+	declare string name = "hello";
 	$tell(name);
 
 log("Date:     ");
@@ -65,11 +65,11 @@ declare integer minusSum = 0d2147483647;
 declare integer j= 0;
 cycle(j, j < 9, j = j + 1)
 {
-log("hello");
+log("Привет");
 }
-
-
-if ("asda" == "asda" and  ("asda" == "asd")) {
+declare symbol char = '1' + '2';
+logLine(char);
+if ('a' < 'b' ) {
 		logLine("is equal"); 
 } 
 otherwise {
@@ -78,7 +78,7 @@ otherwise {
 	
 
 	
-declare integer bitOperation = 5 & 0d4; 
+declare integer bitOperation = "asd" & "asd"; 
 logLine(bitOperation);
 	
 

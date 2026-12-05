@@ -4,6 +4,8 @@ includelib kernel32.lib
 includelib StandartLib.lib
 
 ExitProcess PROTO, dwExitCode:DWORD
+SetConsoleOutputCP PROTO, :DWORD
+SetConsoleCP PROTO, :DWORD
 rt_logInt PROTO :DWORD
 rt_logUns PROTO :DWORD
 rt_logStr PROTO :DWORD
@@ -20,26 +22,23 @@ rt_minInt PROTO :DWORD, :DWORD
 rt_minUns PROTO :DWORD, :DWORD
 rt_concat PROTO :DWORD, :DWORD
 rt_strcmp PROTO :DWORD, :DWORD
+rt_logCh PROTO :DWORD
+rt_logLineCh PROTO :DWORD
 
 .stack 4096
 
 .const
 	_empty byte 0
 	_lit17 byte "asd", 0
-	_lit24 byte "a", 0
-	_lit25 byte "b", 0
-	_lit26 byte "Date:     ", 0
-	_lit27 byte "Time:              ", 0
-	_lit33 byte "sa", 0
-	_lit38 byte "max(10, 25) = ", 0
-	_lit39 byte "after swap: a = ", 0
-	_lit40 byte ", b = ", 0
-	_lit48 byte "Sum of squares 1..10: ", 0
-	_lit55 byte "hello", 0
-	_lit56 byte "asda", 0
-	_lit57 byte "asda", 0
-	_lit58 byte "asda", 0
-	_lit59 byte "asd", 0
+	_lit24 byte "hello", 0
+	_lit25 byte "Date:     ", 0
+	_lit26 byte "Time:              ", 0
+	_lit32 byte "sa", 0
+	_lit37 byte "max(10, 25) = ", 0
+	_lit38 byte "after swap: a = ", 0
+	_lit39 byte ", b = ", 0
+	_lit47 byte "Sum of squares 1..10: ", 0
+	_lit54 byte "Привет", 0
 	_lit60 byte "is equal", 0
 	_lit61 byte "not equal", 0
 	_lit71 byte 0
@@ -62,6 +61,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	v_i dword 0
 	v_minusSum dword 0
 	v_j dword 0
+	v_char dword 0
 	v_bitOperation dword 0
 	v_mask dword 0
 	v_namea dword offset _empty
@@ -105,6 +105,10 @@ rt_strcmp PROTO :DWORD, :DWORD
 	f_fi ENDP
 	; ======== main ========
 	main PROC C USES ebx
+	push 1251
+	call SetConsoleOutputCP
+	push 1251
+	call SetConsoleCP
 	push offset _lit17
 	pop eax
 	mov v_xyx, eax
@@ -117,20 +121,9 @@ rt_strcmp PROTO :DWORD, :DWORD
 	pop eax
 	mov v_now, eax
 	push offset _lit24
-	call f_fi
-	push eax
-	push offset _lit25
-	call f_fi
-	push eax
-	pop ebx
-	pop eax
-	push ebx
-	push eax
-	call rt_concat
-	push eax
 	pop eax
 	mov v_name, eax
-	push offset _lit26
+	push offset _lit25
 	call rt_logStr
 	push eax
 	pop eax
@@ -138,7 +131,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	call rt_logLineStr
 	push eax
 	pop eax
-	push offset _lit27
+	push offset _lit26
 	call rt_logStr
 	push eax
 	pop eax
@@ -152,7 +145,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push 0
 	pop eax
 	mov v_gb, eax
-	push offset _lit33
+	push offset _lit32
 	call f_fi
 	push eax
 	pop eax
@@ -163,7 +156,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push 25
 	pop eax
 	mov v_y, eax
-	push offset _lit38
+	push offset _lit37
 	call rt_logStr
 	push eax
 	pop eax
@@ -177,7 +170,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	push offset v_x
 	push offset v_y
 	call rt_swap
-	push offset _lit39
+	push offset _lit38
 	call rt_logStr
 	push eax
 	pop eax
@@ -185,7 +178,7 @@ rt_strcmp PROTO :DWORD, :DWORD
 	call rt_logUns
 	push eax
 	pop eax
-	push offset _lit40
+	push offset _lit39
 	call rt_logStr
 	push eax
 	pop eax
@@ -238,7 +231,7 @@ pwe_2:
 	dec repcnt_1
 	jmp rep_1
 endrep_1:
-	push offset _lit48
+	push offset _lit47
 	call rt_logStr
 	push eax
 	pop eax
@@ -264,7 +257,7 @@ cycle_3:
 	pop eax
 	test eax, eax
 	jz endcycle_3
-	push offset _lit55
+	push offset _lit54
 	call rt_logStr
 	push eax
 	pop eax
@@ -278,35 +271,24 @@ cycle_3:
 	mov v_j, eax
 	jmp cycle_3
 endcycle_3:
-	push offset _lit56
-	push offset _lit57
+	push 49
+	push 50
 	pop ebx
 	pop eax
-	push ebx
+	add eax, ebx
 	push eax
-	call rt_strcmp
-	cmp eax, 0
-	sete al
-	movzx eax, al
+	pop eax
+	mov v_char, eax
+	push v_char
+	call rt_logLineCh
 	push eax
-	push offset _lit58
-	push offset _lit59
+	pop eax
+	push 97
+	push 98
 	pop ebx
 	pop eax
-	push ebx
-	push eax
-	call rt_strcmp
-	cmp eax, 0
-	sete al
-	movzx eax, al
-	push eax
-	pop ebx
-	pop eax
-	test eax, eax
-	setnz al
-	test ebx, ebx
-	setnz bl
-	and al, bl
+	cmp eax, ebx
+	setl al
 	movzx eax, al
 	push eax
 	pop eax
