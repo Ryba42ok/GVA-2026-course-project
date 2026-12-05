@@ -150,6 +150,10 @@ namespace PolNot {
 				buf.push_back(cur);
 				prevLex = cur.lexema;
 				break;
+			case LEX_DOT:
+				buf.push_back(cur);        // точка остаётся в выходе между p и x
+				prevLex = LEX_DOT;
+				break;
 
 			default:
 			{
@@ -236,6 +240,7 @@ namespace PolNot {
 			case LEX_UNTIL:
 				PolishNotation(i, lt, it, LEX_LEFTBRACE);
 				break;
+
 			default:
 				break;
 			}

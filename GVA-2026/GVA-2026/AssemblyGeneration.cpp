@@ -31,6 +31,25 @@ namespace Generation {
 		bool isLit(const IT::Entry& e) { return e.idtype == IT::IDTYPE::L; }
 		bool isFunc(const IT::Entry& e) { return e.idtype == IT::IDTYPE::F; }
 		bool isStd(const IT::Entry& e) { return e.idtype == IT::IDTYPE::STDL; }
+		bool isField(const IT::Entry& e) { return e.idtype == IT::IDTYPE::FIELD; }
+
+		std::string idStr(const IT::Entry& e) { return std::string(e.id); }
+		std::string fieldName(const IT::Entry& f) {
+			return std::string(f.id).substr(strlen(f.structType));
+		}
+		std::string asmName(int ti) {
+			const IT::Entry& e = ent(ti);
+			if (isParam(e)) return "p_" + idStr(e);
+			return "v_" + idStr(e);
+		}
+		// p.x -> v_p.m_x
+		std::string fieldAsm(int varTi, int fldTi) {
+			return asmName(varTi) + ".m_" + fieldName(ent(fldTi));
+		}
+		// на позиции k лежит  i . i
+		bool isFieldAccess(int k) {
+			return lx(k) == 'i' && lx(k + 1) == LEX_DOT && lx(k + 2) == 'i';
+		}
 
 		DT dtype(const IT::Entry& e) {
 			switch (e.iddatatype) {
@@ -44,17 +63,13 @@ namespace Generation {
 				return DT::INT;
 			}
 		}
-		std::string idStr(const IT::Entry& e) { return std::string(e.id); }
+		
 		long long   numVal(const IT::Entry& e) {
 			return dtype(e) == DT::UNS ? (long long)(unsigned int)e.value.vint : (long long)e.value.vint;
 		}
 		std::string strVal(const IT::Entry& e) { return std::string(e.value.vstr->str); }
 		
-		std::string asmName(int ti) {
-			const IT::Entry& e = ent(ti);
-			if (isParam(e)) return "p_" + idStr(e);
-			return "v_" + idStr(e);
-		}
+		
 		std::string asmFunc(int ti) { return "f_" + idStr(ent(ti)); }
 		std::string litName(int ti) { return "_lit" + std::to_string(ti); }
 
@@ -100,8 +115,14 @@ namespace Generation {
 
 		std::vector<Tok> readRPN(int a, int b) {
 			std::vector<Tok> v;
-			for (int k = a; k < b; k++)
+			for (int k = a; k < b; k++) {
+				if (isFieldAccess(k) && k + 2 < b) {
+					v.push_back({ LEX_DOT, tiIdx(k), tiIdx(k + 2) });   // ti = переменная, n = поле
+					k += 2;
+					continue;
+				}
 				v.push_back({ lx(k), tiIdx(k), lx(k) == '@' ? callArgs(k) : 0 });
+			}
 			return v;
 		}
 
@@ -152,7 +173,11 @@ namespace Generation {
 				}
 				else if (c == 'l') { out.push_back({ 'l', tiIdx(pos), 0 }); pos++; }
 				else if (c == 'i') {
-					if (lx(pos + 1) == '(' && pos + 1 < end) {
+					if (isFieldAccess(pos) && pos + 2 < end) {
+						out.push_back({ LEX_DOT, tiIdx(pos), tiIdx(pos + 2) });
+						pos += 3;
+					}
+					else if (lx(pos + 1) == '(' && pos + 1 < end) {
 						int fti = tiIdx(pos);
 						pos += 2;
 						out.push_back({ 'i', fti, 0 });
@@ -160,14 +185,20 @@ namespace Generation {
 						if (cur() != ')') {
 							for (;;) {
 								parseExpr(1); n++;
-								if (cur() == ',') { pos++; continue; }
+								if (cur() == ',') { 
+									pos++; 
+									continue; 
+								}
 								break;
 							}
 						}
 						if (cur() == ')') pos++;
 						out.push_back({ '@', 0, n });
 					}
-					else { out.push_back({ 'i', tiIdx(pos), 0 }); pos++; }
+					else { 
+						out.push_back({ 'i', tiIdx(pos), 0 }); 
+						pos++; 
+					}
 				}
 				else if (pos < end) 
 					pos++;                        
@@ -233,6 +264,11 @@ namespace Generation {
 					ts.resize(ts.size() - n);
 					emit("push eax");
 					ts.push_back(resType);
+					break;
+				}
+				case LEX_DOT: {
+					emit("push " + fieldAsm(t.ti, t.n));
+					ts.push_back(dtype(ent(t.n)));
 					break;
 				}
 				case LEX_UNARMIN:
@@ -305,9 +341,12 @@ namespace Generation {
 			return ts.empty() ? DT::INT : ts.back();
 		}
 
-		void genAssign(int targetTi, const std::vector<Tok>& rpn) {
+		void genAssignTo(const std::string& target, const std::vector<Tok>& rpn) {
 			genRPN(rpn);
-			emit("pop eax\nmov " + asmName(targetTi) + ", eax");
+			emit("pop eax\nmov " + target + ", eax");
+		}
+		void genAssign(int targetTi, const std::vector<Tok>& rpn) {
+			genAssignTo(asmName(targetTi), rpn);
 		}
 	
 	
@@ -362,11 +401,15 @@ namespace Generation {
 		
 		int genDeclaration(int i) {
 			int j = i + 1;
-			while (lx(j) == 'u' || lx(j) == 't') j++;
+			while (lx(j) == 'u' || lx(j) == 't') 
+				j++;
+			if (lx(j) == 'i' && lx(j + 1) == 'i')        // declare <структура> <имя>;
+				return findChar(j, ';');                 // память в .data, кода нет
 			int target = tiIdx(j);
 			j++;
 			int end = findChar(j, ';');
-			if (lx(j) == '=') genAssign(target, readRPN(j + 1, end));
+			if (lx(j) == '=') 
+				genAssign(target, readRPN(j + 1, end));
 			return end;
 		}
 
@@ -376,12 +419,24 @@ namespace Generation {
 			return end;
 		}
 
+		int genFieldAssignStmt(int i) {
+			int end = findChar(i, ';');
+			genAssignTo(fieldAsm(tiIdx(i), tiIdx(i + 2)), readRPN(i + 4, end));
+			return end;
+		}
+
 		int genCallStmt(int i) {
 			int end = findChar(i, ';');
 			const IT::Entry& f = ent(tiIdx(i));
 			if (isStd(f) && idStr(f) == "swap") {              
-				for (int k = i + 2; k < end; k++)
-					if (lx(k) == 'i') emit("push offset " + asmName(tiIdx(k)));
+				for (int k = i + 2; k < end; k++) {
+					if (isFieldAccess(k)) { 
+						emit("push offset " + fieldAsm(tiIdx(k), tiIdx(k + 2))); 
+						k += 2; 
+					}
+					else if (lx(k) == 'i') 
+						emit("push offset " + asmName(tiIdx(k)));
+				}
 				emit("call rt_swap");
 			}
 			else {
@@ -531,8 +586,14 @@ namespace Generation {
 			case LEX_FUNC: O = &code; i = genFuncHeader(i); break;
 			case LEX_DECLARE: i = genDeclaration(i); break;
 			case LEX_ID:
-				if (lx(i + 1) == '=') i = genAssignStmt(i);
-				else if (lx(i + 1) == '(') i = genCallStmt(i);
+				if (lx(i + 1) == LEX_DOT && lx(i + 3) == '=') i = genFieldAssignStmt(i);
+				else if (lx(i + 1) == '=') 
+					i = genAssignStmt(i);
+				else if (lx(i + 1) == '(') 
+					i = genCallStmt(i);
+				break;
+			case LEX_STRUCTURE:                  // тело структуры кода не порождает
+				i = findChar(i, '}');
 				break;
 			case LEX_RETURN: i = genReturn(i); break;
 			case LEX_IF: i = genIf(i); break;
@@ -540,12 +601,25 @@ namespace Generation {
 			case LEX_CYCLE: i = genCycle(i); break;
 			case LEX_REPEAT: i = genRepeat(i); break;
 			case LEX_BRACELET: i = genClose(i); break;
+
 			default: break;
 			}
 		}
 
 		
 		std::ostringstream consts, datas;
+		std::ostringstream structDefs;
+		for (int ti = 0; ti < idCount(); ti++) {
+			const IT::Entry& s = ent(ti);
+			if (s.idtype != IT::IDTYPE::S) continue;
+			structDefs << "s_" << idStr(s) << " STRUCT\n";
+			for (int fi = 0; fi < idCount(); fi++) {
+				const IT::Entry& f = ent(fi);
+				if (isField(f) && strcmp(f.structType, s.id) == 0)
+					structDefs << "\tm_" << fieldName(f) << " dword ?\n";
+			}
+			structDefs << "s_" << idStr(s) << " ENDS\n\n";
+		}
 		for (int ti = 0; ti < idCount(); ti++) {
 			const IT::Entry& e = ent(ti);
 			if (isLit(e) && dtype(e) == DT::STR) {
@@ -555,8 +629,20 @@ namespace Generation {
 				else             consts << "\t" << litName(ti) << " byte " << v << ", 0\n";
 			}
 			else if (isVar(e)) {
-				if (dtype(e) == DT::STR) datas << "\t" << asmName(ti) << " dword offset _empty\n";
-				else                     datas << "\t" << asmName(ti) << " dword 0\n";
+				if (e.iddatatype == IT::IDDATATYPE::STRUCT) {
+					std::string init;
+					for (int fi = 0; fi < idCount(); fi++) {
+						const IT::Entry& f = ent(fi);
+						if (!isField(f) || strcmp(f.structType, e.structType) != 0) continue;
+						if (!init.empty()) init += ", ";
+						init += (dtype(f) == DT::STR) ? "offset _empty" : "0";
+					}
+					datas << "\t" << asmName(ti) << " s_" << e.structType << " <" << init << ">\n";
+				}
+				else if (dtype(e) == DT::STR) 
+					datas << "\t" << asmName(ti) << " dword offset _empty\n";
+				else                          
+					datas << "\t" << asmName(ti) << " dword 0\n";
 			}
 		}
 		for (auto& d : extraData) datas << "\t" << d << "\n";
@@ -575,7 +661,8 @@ namespace Generation {
 			for (int k = 0; k < r.params; k++) out << (k ? ", :DWORD" : " :DWORD");
 			out << "\n";
 		}
-		out << "\n.stack 4096\n\n.const\n\t_empty byte 0\n" << consts.str();
+		out << "\n.stack 4096\n\n" << structDefs.str() << ".const\n\t_empty byte 0\n" << consts.str();
+
 		out << "\n.data\n" << datas.str();
 		out << "\n.code\n" << body << "\nend\n";
 

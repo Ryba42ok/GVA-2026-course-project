@@ -24,8 +24,11 @@ declare string today = date();
 declare string now = time();
 
 declare struct str;
-str.a = 1;
 
+str.a = 1;
+str.b = "Hello, World";
+declare string res = " Hello " + str.b + "asdasd";
+logLine(res);
 	
 	declare string name = "hello";
 	$tell(name);
@@ -74,7 +77,7 @@ cycle(j, j < 9, j = j + 1)
 {
 log("Привет");
 }
-declare symbol char = '1' + '2';
+declare symbol char = '1';
 logLine(char);
 if ('a' < 'b' ) {
 		logLine("is equal"); 

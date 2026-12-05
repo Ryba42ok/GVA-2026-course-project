@@ -33,10 +33,14 @@ int _tmain(int argc, _TCHAR* argv[])
 		out::WriteOut(out, in.text);
 
 
+
 		LT::LexTable lt = LT::Create(LT_MAXSIZE);
 		IT::IdTable it = IT::Create(TI_MAXSIZE);
 
 		Lexer::LEX lex = Lexer::analyse(in, lt, it);
+
+		Log::WriteLT(log, lt);
+		Log::WriteIT(log, it);
 
 		MFST::Mfst mfst(lex, GRB::getGreibach());  // создаём автомат
 		
@@ -67,15 +71,14 @@ int _tmain(int argc, _TCHAR* argv[])
 		
 		
 
-		/*if (!SemanticCheck(lex, log)) {
+		if (!SemanticCheck(lex, log)) {
 			cout << "Ошибка семантического анализа\n";
 			return -1;
-		}*/
+		}
 
 		PolNot::PolishNotationAll(lt, it);
 
-		Log::WriteLT(log, lt);
-		Log::WriteIT(log, it);
+		
 		
 		Generation::generateAssembly(lex);
 	}
