@@ -663,7 +663,7 @@ namespace Lexer {
 			if (IT::IsId(it, (char*)standartLib[s].name) == (int)TI_NULLIDX)
 			{
 				IT::Entry libEntry;
-				
+				libEntry.structType[0] = '\0';
 
 				libEntry.idxfirstLE = 0;
 				strcpy_s(libEntry.id, standartLib[s].name);
@@ -885,6 +885,12 @@ namespace Lexer {
 						return lt.size - offsetFromEnd >= 0 ? LT::GetEntry(lt, lt.size - offsetFromEnd).lexema : '\0';
 					};
 
+					if (prevLex(1) == LEX_UNS) {
+						int si = IT::IsId(it, id);                       // структуры глобальные, без префикса
+						if (si != (int)TI_NULLIDX && it.table[si].idtype == IT::S)
+							throw ERROR_THROW_IN(126, line, col);        // declare uns point p;
+					}
+
 					bool isFuncDecl = (lt.size >= 2 && prevLex(2) == LEX_FUNC &&  prevLex(1) == LEX_TYPE) || (lt.size >= 3 && prevLex(3) == LEX_FUNC && prevLex(2) == LEX_UNS && prevLex(1) == LEX_TYPE);
 
 					
@@ -892,25 +898,45 @@ namespace Lexer {
 
 					bool isVarDecl = ((lt.size >= 2 && prevLex(2) == LEX_DECLARE && (prevLex(1) == LEX_TYPE)) || (lt.size >= 3 && prevLex(3) == LEX_DECLARE && prevLex(2) == LEX_UNS && (prevLex(1) == LEX_TYPE)));
 
-					bool isDecl = isFuncDecl || isParamDecl || isVarDecl;
+					bool isStructVarDecl = prevLex(2) == LEX_DECLARE 
+						&& prevLex(1) == LEX_ID && it.table[LT::GetEntry(lt, lt.size - 1).idxTI].idtype == IT::S;
+
+					bool isStructDecl = (prevLex(1) == LEX_STRUCTURE);
+
+					bool isDecl = isFuncDecl || isParamDecl || isVarDecl || isStructDecl || isStructVarDecl;
+
 					int nextIdx = i;
 					while (nextIdx < in.size && in.text[nextIdx] == ' ') {
 						nextIdx++;
 					}
+
 					bool hasCallParen = (!isFuncDecl && nextIdx < in.size && in.text[nextIdx] == '(');
 
 
+
 					char fullId[ID_MAXSIZE] = { 0 };
-					if (isFuncDecl || currentFunction[0] == '\0' || strlen(currentFunction) + strlen(id) >= ID_MAXSIZE)
-						strcpy_s(fullId, id);               
+					if (isFuncDecl || isStructDecl || (currentFunction[0] == '\0' && currentStruct[0] == '\0') || strlen(currentFunction) + strlen(id) >= ID_MAXSIZE)
+						strcpy_s(fullId, id);
 					else {
-						strcpy_s(fullId, currentFunction);  
+						strcpy_s(fullId, currentFunction[0] ? currentFunction : currentStruct);
 						strcat_s(fullId, id);
 					}
 
 					int index = IT::IsId(it, fullId);
 					
-
+					bool isFieldAccess = (prevLex(1) == LEX_DOT && prevLex(2) == LEX_ID);
+					if (isFieldAccess) {
+						IT::Entry& var = it.table[LT::GetEntry(lt, lt.size - 2).idxTI];
+						if (var.iddatatype != IT::STRUCT || var.structType[0] == '\0')
+							throw ERROR_THROW_IN(134, line, col);   // точка не у структуры
+						strcpy_s(fullId, var.structType);
+						strcat_s(fullId, id);
+						index = IT::IsId(it, fullId);
+						if (index == TI_NULLIDX) 
+							throw ERROR_THROW_IN(130, line, col);
+						LT::Add(lt, LT::Entry{ LEX_ID, line, index });
+						continue;
+					}
 
 					if (index == (int)TI_NULLIDX && !isDecl && strcmp(fullId, id) != 0) {
 						index = IT::IsId(it, id);
@@ -920,6 +946,7 @@ namespace Lexer {
 
 					if (index == (int)TI_NULLIDX) {
 						IT::Entry entr;
+						entr.structType[0] = '\0';
 						entr.iddatatype = IT::INT;
 						entr.idxfirstLE = lt.size;
 						strcpy_s(entr.id, fullId);
@@ -951,7 +978,16 @@ namespace Lexer {
 								strcpy_s(currentFunction, id);
 							}
 						}
-
+						else if (isStructDecl) {
+							entr.iddatatype = IT::STRUCT;
+							entr.idtype = IT::S;
+							strcpy_s(currentStruct, id);
+						}
+						else if (isStructVarDecl) {
+							entr.iddatatype = IT::STRUCT;
+							entr.idtype = IT::V;
+							strcpy_s(entr.structType, it.table[LT::GetEntry(lt, lt.size - 1).idxTI].id);
+						}
 						else if (isParamDecl) {
 							entr.iddatatype = dt;
 							entr.idtype = IT::P;
@@ -975,7 +1011,9 @@ namespace Lexer {
 						}
 						else if (isVarDecl) {
 							entr.iddatatype = dt;
-							entr.idtype = IT::V;
+							entr.idtype = (currentStruct[0] != '\0') ? IT::FIELD : IT::V;
+							if (entr.idtype == IT::FIELD) 
+								strcpy_s(entr.structType, currentStruct);
 							switch (dt)
 							{
 							case IT::INT: {
@@ -1213,6 +1251,12 @@ namespace Lexer {
 				i++;
 				continue;
 			}
+			if (check(code, typeDot)) {
+				LT::Entry entr = { LEX_DOT, line, col };
+				LT::Add(lt, entr);
+				i++;
+				continue;
+			}
 			if (check(code, typeLeftBrace)) {
 				LT::Entry entr = { LEX_LEFTBRACE, line, col };
 				LT::Add(lt, entr);
@@ -1224,8 +1268,10 @@ namespace Lexer {
 				LT::Entry entr = { LEX_BRACELET, line, col };
 				LT::Add(lt, entr);
 				if (bracedepth > 0) bracedepth--;
-				if (bracedepth == 0)
+				if (bracedepth == 0) {
 					currentFunction[0] = '\0';
+					currentStruct[0] = '\0';
+				}
 				i++;
 
 				continue;

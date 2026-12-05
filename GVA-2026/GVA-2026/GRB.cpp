@@ -124,9 +124,9 @@ namespace GRB {
 	{
 		return Greibach(
 			NS('S'), TS('$'),
-			10,
+			12,
 			Rule(NS('S'), 600,
-				17,
+				20,
 				// с параметрами (как было)
 				Rule::Chain(12, TS('f'), TS('t'), TS('i'), TS('('), NS('F'), TS(')'), TS('{'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
 				Rule::Chain(13, TS('f'), TS('t'), TS('i'), TS('('), NS('F'), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
@@ -150,10 +150,15 @@ namespace GRB {
 				Rule::Chain(4, TS('d'), TS('t'), TS('i'), TS(';')),
 				Rule::Chain(6, TS('d'), TS('t'), TS('i'), TS('='), NS('E'), TS(';')),
 				Rule::Chain(5, TS('d'), TS('u'), TS('t'), TS('i'), TS(';')),
-				Rule::Chain(7, TS('d'), TS('u'), TS('t'), TS('i'), TS('='), NS('E'), TS(';'))
+				Rule::Chain(7, TS('d'), TS('u'), TS('t'), TS('i'), TS('='), NS('E'), TS(';')),
+
+				Rule::Chain(6, TS('z'), TS('i'), TS('{'), NS('P'), TS('}'), NS('S')),
+
+				Rule::Chain(5, TS('d'), TS('i'), TS('i'), TS(';'), NS('S')),
+				Rule::Chain(4, TS('d'), TS('i'), TS('i'), TS(';'))
 			),
 			Rule(NS('N'), 601,
-				28,
+				32,
 				Rule::Chain(4, TS('d'), TS('t'), TS('i'), TS(';')),
 				Rule::Chain(5, TS('d'), TS('t'), TS('i'), TS(';'), NS('N')),
 
@@ -197,10 +202,17 @@ namespace GRB {
 				Rule::Chain(13, TS('c'), TS('('), NS('E'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}'), NS('N')),
 
 				Rule::Chain(13, TS('c'), TS('('), NS('E'), NS('A'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}')),
-				Rule::Chain(14, TS('c'), TS('('), NS('E'), NS('A'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}'), NS('N'))
+				Rule::Chain(14, TS('c'), TS('('), NS('E'), NS('A'), TS(','), NS('B'), TS(','), NS('E'), NS('A'), TS(')'), TS('{'), NS('N'), TS('}'), NS('N')),
+
+				Rule::Chain(4, TS('d'), TS('i'), TS('i'), TS(';')),
+				Rule::Chain(5, TS('d'), TS('i'), TS('i'), TS(';'), NS('N')),
+
+				// присваивание полю: p.x = ...;
+				Rule::Chain(4, TS('i'), NS('Q'), NS('A'), TS(';')),
+				Rule::Chain(5, TS('i'), NS('Q'), NS('A'), TS(';'), NS('N'))
 			),
 			Rule(NS('E'), 602,
-				16,
+				18,
 				Rule::Chain(2, TS('~'), NS('E')),         
 				Rule::Chain(3, TS('~'), NS('E'), NS('M')),
 
@@ -224,7 +236,10 @@ namespace GRB {
 				Rule::Chain(2, TS('l'), NS('M')),
 
 				Rule::Chain(5, TS('i'), TS('('), NS('W'), TS(')'), NS('M')),
-				Rule::Chain(4, TS('('), NS('E'), TS(')'), NS('M'))
+				Rule::Chain(4, TS('('), NS('E'), TS(')'), NS('M')),
+
+				Rule::Chain(2, TS('i'), NS('Q')),          // p.x
+				Rule::Chain(3, TS('i'), NS('Q'), NS('M'))  // p.x + ...
 			),
 			
 			Rule(NS('M'), 603,
@@ -289,48 +304,53 @@ namespace GRB {
 				Rule::Chain(4, TS('t'), TS('i'), TS(','), NS('F'))
 			),
 			Rule(NS('W'), 607,
-			32,
+			36,
 			// ---- последний аргумент ----
-			Rule::Chain(1, TS('i')),
-			Rule::Chain(2, TS('i'), NS('M')),
-			Rule::Chain(3, TS('i'), TS('('), TS(')')),
-			Rule::Chain(4, TS('i'), TS('('), TS(')'), NS('M')),
-			Rule::Chain(4, TS('i'), TS('('), NS('W'), TS(')')),
-			Rule::Chain(5, TS('i'), TS('('), NS('W'), TS(')'), NS('M')),
+				Rule::Chain(1, TS('i')),
+				Rule::Chain(2, TS('i'), NS('M')),
+				Rule::Chain(3, TS('i'), TS('('), TS(')')),
+				Rule::Chain(4, TS('i'), TS('('), TS(')'), NS('M')),
+				Rule::Chain(4, TS('i'), TS('('), NS('W'), TS(')')),
+				Rule::Chain(5, TS('i'), TS('('), NS('W'), TS(')'), NS('M')),
 
-			Rule::Chain(1, TS('l')),
-			Rule::Chain(2, TS('l'), NS('M')),
+				Rule::Chain(1, TS('l')),
+				Rule::Chain(2, TS('l'), NS('M')),
 
-			Rule::Chain(3, TS('('), NS('E'), TS(')')),
-			Rule::Chain(4, TS('('), NS('E'), TS(')'), NS('M')),
+				Rule::Chain(3, TS('('), NS('E'), TS(')')),
+				Rule::Chain(4, TS('('), NS('E'), TS(')'), NS('M')),
 
-			Rule::Chain(2, TS('~'), NS('E')),
-			Rule::Chain(3, TS('~'), NS('E'), NS('M')),
-			Rule::Chain(2, TS('-'), NS('E')),
-			Rule::Chain(3, TS('-'), NS('E'), NS('M')),
-			Rule::Chain(2, TS('y'), NS('E')),
-			Rule::Chain(3, TS('y'), NS('E'), NS('M')),
+				Rule::Chain(2, TS('~'), NS('E')),
+				Rule::Chain(3, TS('~'), NS('E'), NS('M')),
+				Rule::Chain(2, TS('-'), NS('E')),
+				Rule::Chain(3, TS('-'), NS('E'), NS('M')),
+				Rule::Chain(2, TS('y'), NS('E')),
+				Rule::Chain(3, TS('y'), NS('E'), NS('M')),
 
 			
-			Rule::Chain(3, TS('i'), TS(','), NS('W')),
-			Rule::Chain(4, TS('i'), NS('M'), TS(','), NS('W')),
-			Rule::Chain(5, TS('i'), TS('('), TS(')'), TS(','), NS('W')),
-			Rule::Chain(6, TS('i'), TS('('), TS(')'), NS('M'), TS(','), NS('W')),
-			Rule::Chain(6, TS('i'), TS('('), NS('W'), TS(')'), TS(','), NS('W')),
-			Rule::Chain(7, TS('i'), TS('('), NS('W'), TS(')'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(3, TS('i'), TS(','), NS('W')),
+				Rule::Chain(4, TS('i'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(5, TS('i'), TS('('), TS(')'), TS(','), NS('W')),
+				Rule::Chain(6, TS('i'), TS('('), TS(')'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(6, TS('i'), TS('('), NS('W'), TS(')'), TS(','), NS('W')),
+				Rule::Chain(7, TS('i'), TS('('), NS('W'), TS(')'), NS('M'), TS(','), NS('W')),
 
-			Rule::Chain(3, TS('l'), TS(','), NS('W')),
-			Rule::Chain(4, TS('l'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(3, TS('l'), TS(','), NS('W')),
+				Rule::Chain(4, TS('l'), NS('M'), TS(','), NS('W')),
 
-			Rule::Chain(5, TS('('), NS('E'), TS(')'), TS(','), NS('W')),
-			Rule::Chain(6, TS('('), NS('E'), TS(')'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(5, TS('('), NS('E'), TS(')'), TS(','), NS('W')),
+				Rule::Chain(6, TS('('), NS('E'), TS(')'), NS('M'), TS(','), NS('W')),
 
-			Rule::Chain(4, TS('~'), NS('E'), TS(','), NS('W')),
-			Rule::Chain(5, TS('~'), NS('E'), NS('M'), TS(','), NS('W')),
-			Rule::Chain(4, TS('-'), NS('E'), TS(','), NS('W')),
-			Rule::Chain(5, TS('-'), NS('E'), NS('M'), TS(','), NS('W')),
-			Rule::Chain(4, TS('y'), NS('E'), TS(','), NS('W')),
-			Rule::Chain(5, TS('y'), NS('E'), NS('M'), TS(','), NS('W'))
+				Rule::Chain(4, TS('~'), NS('E'), TS(','), NS('W')),
+				Rule::Chain(5, TS('~'), NS('E'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(4, TS('-'), NS('E'), TS(','), NS('W')),
+				Rule::Chain(5, TS('-'), NS('E'), NS('M'), TS(','), NS('W')),
+				Rule::Chain(4, TS('y'), NS('E'), TS(','), NS('W')),
+				Rule::Chain(5, TS('y'), NS('E'), NS('M'), TS(','), NS('W')),
+
+				Rule::Chain(2, TS('i'), NS('Q')),
+				Rule::Chain(3, TS('i'), NS('Q'), NS('M')),
+				Rule::Chain(4, TS('i'), NS('Q'), TS(','), NS('W')),
+				Rule::Chain(5, TS('i'), NS('Q'), NS('M'), TS(','), NS('W'))
 			),
 			Rule(NS('L'), 609,
 				2,
@@ -338,34 +358,49 @@ namespace GRB {
 				Rule::Chain(2, TS('k'), NS('B'))
 			),
 			Rule(NS('B'), 610,
-			15,
+			17,
 			// группа в скобках: (условие) [and/or ...]
-			Rule::Chain(3, TS('('), NS('B'), TS(')')),
-			Rule::Chain(4, TS('('), NS('B'), TS(')'), NS('L')),
+				Rule::Chain(3, TS('('), NS('B'), TS(')')),
+				Rule::Chain(4, TS('('), NS('B'), TS(')'), NS('L')),
 
-			// сравнение, где первый операнд — выражение в скобках: (a+b) > c
-			Rule::Chain(4, TS('('), NS('E'), TS(')'), NS('C')),
-			Rule::Chain(5, TS('('), NS('E'), TS(')'), NS('M'), NS('C')),
+				// сравнение, где первый операнд — выражение в скобках: (a+b) > c
+				Rule::Chain(4, TS('('), NS('E'), TS(')'), NS('C')),
+				Rule::Chain(5, TS('('), NS('E'), TS(')'), NS('M'), NS('C')),
 
-			// not
-			Rule::Chain(2, TS('y'), NS('B')),
+				// not
+				Rule::Chain(2, TS('y'), NS('B')),
 
-			// сравнение, первый операнд — идентификатор
-			Rule::Chain(2, TS('i'), NS('C')),
-			Rule::Chain(3, TS('i'), NS('M'), NS('C')),
-			Rule::Chain(4, TS('i'), TS('('), TS(')'), NS('C')),
-			Rule::Chain(5, TS('i'), TS('('), TS(')'), NS('M'), NS('C')),
-			Rule::Chain(5, TS('i'), TS('('), NS('W'), TS(')'), NS('C')),
-			Rule::Chain(6, TS('i'), TS('('), NS('W'), TS(')'), NS('M'), NS('C')),
+				// сравнение, первый операнд — идентификатор
+				Rule::Chain(2, TS('i'), NS('C')),
+				Rule::Chain(3, TS('i'), NS('M'), NS('C')),
+				Rule::Chain(4, TS('i'), TS('('), TS(')'), NS('C')),
+				Rule::Chain(5, TS('i'), TS('('), TS(')'), NS('M'), NS('C')),
+				Rule::Chain(5, TS('i'), TS('('), NS('W'), TS(')'), NS('C')),
+				Rule::Chain(6, TS('i'), TS('('), NS('W'), TS(')'), NS('M'), NS('C')),
 
-			// сравнение, первый операнд — литерал
-			Rule::Chain(2, TS('l'), NS('C')),
-			Rule::Chain(3, TS('l'), NS('M'), NS('C')),
+				// сравнение, первый операнд — литерал
+				Rule::Chain(2, TS('l'), NS('C')),
+				Rule::Chain(3, TS('l'), NS('M'), NS('C')),
 
-			// унарные операции в первом операнде
-			Rule::Chain(3, TS('-'), NS('E'), NS('C')),
-			Rule::Chain(3, TS('~'), NS('E'), NS('C'))
+				// унарные операции в первом операнде
+				Rule::Chain(3, TS('-'), NS('E'), NS('C')),
+				Rule::Chain(3, TS('~'), NS('E'), NS('C')),
+
+				Rule::Chain(3, TS('i'), NS('Q'), NS('C')),          // if (p.x > 3)
+				Rule::Chain(4, TS('i'), NS('Q'), NS('M'), NS('C'))
+			),
+			Rule(NS('P'), 611,
+				4,
+				Rule::Chain(4, TS('d'), TS('t'), TS('i'), TS(';')),
+				Rule::Chain(5, TS('d'), TS('t'), TS('i'), TS(';'), NS('P')),
+				Rule::Chain(5, TS('d'), TS('u'), TS('t'), TS('i'), TS(';')),
+				Rule::Chain(6, TS('d'), TS('u'), TS('t'), TS('i'), TS(';'), NS('P'))
+			),
+			Rule(NS('Q'), 612,
+				1,
+				Rule::Chain(2, TS('.'), TS('i'))
 			)
 		);
+
 	}
 }

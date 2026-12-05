@@ -278,6 +278,14 @@ namespace Log {
                 else if (e.idtype == IT::STDL) {
                     *log.stream << " стандартная ";
                 }
+                else if (e.idtype == IT::S) {
+                    *log.stream << " структура ";
+                }
+                else if (e.idtype == IT::FIELD) {
+                    *log.stream << " поле структуры ";
+                }
+                
+
 
                 if (e.iddatatype == IT::INT) {
                     *log.stream << " целый ";
@@ -288,7 +296,12 @@ namespace Log {
                 else if (e.iddatatype == IT::UNSINT) {
                     *log.stream << " беззнаковый целый ";
                 }
-               
+                else if (e.iddatatype == IT::STRUCT) {
+                    // для структурной переменной и самой структуры
+                    if (e.idtype != IT::S && e.structType[0] != '\0')
+                        *log.stream << " типа " << e.structType << " ";
+                }
+                
 
             }
 

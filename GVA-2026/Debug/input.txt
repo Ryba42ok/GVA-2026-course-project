@@ -7,6 +7,10 @@ function uns integer func(integer a)
 	back 10u / ((1u - 1u));
 }
 
+structure struct {
+    declare integer a;
+    declare string b;
+}
 
 declare string xyx = "asd";
 
@@ -18,6 +22,9 @@ back fi;
 function integer base() { 
 declare string today = date();
 declare string now = time();
+
+declare struct str;
+str.a = 1;
 
 	
 	declare string name = "hello";
@@ -54,7 +61,7 @@ logLine(y);
 declare uns integer total = 0u;
 declare uns integer i = 0d1u;
 
-repeat 2 times {
+repeat 10 times {
     		total = total + i ^^ 2u;
     		i = i + 1u;
 }
@@ -78,7 +85,7 @@ otherwise {
 	
 
 	
-declare integer bitOperation = "asd" & "asd"; 
+declare integer bitOperation = 5 & 0d4; 
 logLine(bitOperation);
 	
 

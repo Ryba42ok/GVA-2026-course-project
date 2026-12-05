@@ -29,20 +29,20 @@ rt_logLineCh PROTO :DWORD
 
 .const
 	_empty byte 0
-	_lit17 byte "asd", 0
-	_lit24 byte "hello", 0
-	_lit25 byte "Date:     ", 0
-	_lit26 byte "Time:              ", 0
-	_lit32 byte "sa", 0
-	_lit37 byte "max(10, 25) = ", 0
-	_lit38 byte "after swap: a = ", 0
-	_lit39 byte ", b = ", 0
-	_lit47 byte "Sum of squares 1..10: ", 0
-	_lit54 byte "Привет", 0
-	_lit60 byte "is equal", 0
-	_lit61 byte "not equal", 0
-	_lit71 byte 0
-	_lit73 byte 0
+	_lit20 byte "asd", 0
+	_lit29 byte "hello", 0
+	_lit30 byte "Date:     ", 0
+	_lit31 byte "Time:              ", 0
+	_lit37 byte "sa", 0
+	_lit42 byte "max(10, 25) = ", 0
+	_lit43 byte "after swap: a = ", 0
+	_lit44 byte ", b = ", 0
+	_lit52 byte "Sum of squares 1..10: ", 0
+	_lit59 byte "Привет", 0
+	_lit65 byte "is equal", 0
+	_lit66 byte "not equal", 0
+	_lit76 byte 0
+	_lit78 byte 0
 
 .data
 	v_funci dword 0
@@ -51,6 +51,7 @@ rt_logLineCh PROTO :DWORD
 	v_fia dword offset _empty
 	v_today dword offset _empty
 	v_now dword offset _empty
+	v_str dword 0
 	v_name dword offset _empty
 	v_ga dword 0
 	v_gb dword 0
@@ -109,7 +110,7 @@ rt_logLineCh PROTO :DWORD
 	call SetConsoleOutputCP
 	push 1251
 	call SetConsoleCP
-	push offset _lit17
+	push offset _lit20
 	pop eax
 	mov v_xyx, eax
 	call rt_date
@@ -120,10 +121,13 @@ rt_logLineCh PROTO :DWORD
 	push eax
 	pop eax
 	mov v_now, eax
-	push offset _lit24
+	push 1
+	pop eax
+	mov v_structa, eax
+	push offset _lit29
 	pop eax
 	mov v_name, eax
-	push offset _lit25
+	push offset _lit30
 	call rt_logStr
 	push eax
 	pop eax
@@ -131,7 +135,7 @@ rt_logLineCh PROTO :DWORD
 	call rt_logLineStr
 	push eax
 	pop eax
-	push offset _lit26
+	push offset _lit31
 	call rt_logStr
 	push eax
 	pop eax
@@ -145,7 +149,7 @@ rt_logLineCh PROTO :DWORD
 	push 0
 	pop eax
 	mov v_gb, eax
-	push offset _lit32
+	push offset _lit37
 	call f_fi
 	push eax
 	pop eax
@@ -156,7 +160,7 @@ rt_logLineCh PROTO :DWORD
 	push 25
 	pop eax
 	mov v_y, eax
-	push offset _lit37
+	push offset _lit42
 	call rt_logStr
 	push eax
 	pop eax
@@ -170,7 +174,7 @@ rt_logLineCh PROTO :DWORD
 	push offset v_x
 	push offset v_y
 	call rt_swap
-	push offset _lit38
+	push offset _lit43
 	call rt_logStr
 	push eax
 	pop eax
@@ -178,7 +182,7 @@ rt_logLineCh PROTO :DWORD
 	call rt_logUns
 	push eax
 	pop eax
-	push offset _lit39
+	push offset _lit44
 	call rt_logStr
 	push eax
 	pop eax
@@ -192,7 +196,7 @@ rt_logLineCh PROTO :DWORD
 	push 1
 	pop eax
 	mov v_i, eax
-	push 2
+	push 10
 	pop eax
 	mov repcnt_1, eax
 rep_1:
@@ -231,7 +235,7 @@ pwe_2:
 	dec repcnt_1
 	jmp rep_1
 endrep_1:
-	push offset _lit47
+	push offset _lit52
 	call rt_logStr
 	push eax
 	pop eax
@@ -257,7 +261,7 @@ cycle_3:
 	pop eax
 	test eax, eax
 	jz endcycle_3
-	push offset _lit54
+	push offset _lit59
 	call rt_logStr
 	push eax
 	pop eax
@@ -294,13 +298,13 @@ endcycle_3:
 	pop eax
 	test eax, eax
 	jz else_4
-	push offset _lit60
+	push offset _lit65
 	call rt_logLineStr
 	push eax
 	pop eax
 	jmp endif_4
 else_4:
-	push offset _lit61
+	push offset _lit66
 	call rt_logLineStr
 	push eax
 	pop eax
@@ -339,10 +343,10 @@ endif_4:
 	call rt_logLineInt
 	push eax
 	pop eax
-	push offset _lit71
+	push offset _lit76
 	pop eax
 	mov v_namea, eax
-	push offset _lit73
+	push offset _lit78
 	push v_name
 	pop ebx
 	pop eax

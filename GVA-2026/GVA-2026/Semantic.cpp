@@ -64,6 +64,10 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 	std::vector<std::set<std::string>> scopes;
 	std::set<std::string> currentLocals;
 
+	std::set<std::string> declaredStructs;
+	bool structPending = false;   
+	bool inStruct = false;        
+
 	std::set<std::string> funcParams;
 
 	typedef std::set<IT::IDDATATYPE> ParamAllowedTypes;
@@ -85,6 +89,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 
 	LT::LexTable& lt = tables.lt;
 	IT::IdTable& it = tables.it;
+
+	auto isStructVarBeforeDot = [&](int k) -> bool {
+		return lt.table[k].lexema == LEX_ID && k + 1 < lt.size &&
+			lt.table[k + 1].lexema == LEX_DOT;
+		};
 
 	for (const auto& entry : stdLibSignatures)
 	{
@@ -582,6 +591,47 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 			}
 			break;
 		}
+		case LEX_STRUCTURE:
+		{
+			structPending = true;
+			if (i + 1 < lt.size && lt.table[i + 1].idxTI != TI_NULLIDX)
+			{
+				std::string sname = it.table[lt.table[i + 1].idxTI].id;
+				// имя структуры не должно совпадать с функцией, глобальной переменной
+				// или другой структурой
+				if (declaredFuncs.count(sname) || globalVars.count(sname) || !declaredStructs.insert(sname).second)
+				{
+					Log::WriteError(log, Error::getterrorin(407, lt.table[i].sn, 0));
+					isValid = false;
+				}
+			}
+			break;
+		}
+		case LEX_DOT:
+		{
+			bool ok = i > 0 && i + 1 < lt.size &&
+				lt.table[i - 1].lexema == LEX_ID && lt.table[i - 1].idxTI != TI_NULLIDX &&
+				lt.table[i + 1].lexema == LEX_ID && lt.table[i + 1].idxTI != TI_NULLIDX;
+			if (ok)
+			{
+				IT::Entry& var = it.table[lt.table[i - 1].idxTI];
+				IT::Entry& fld = it.table[lt.table[i + 1].idxTI];
+				ok = var.iddatatype == IT::STRUCT && var.idtype != IT::S &&
+					fld.idtype == IT::FIELD;
+				if (ok && strcmp(var.structType, fld.structType) != 0)
+				{
+					Log::WriteError(log, Error::getterrorin(430, lt.table[i].sn, 0)); // поле другой структуры
+					isValid = false;
+					break;
+				}
+			}
+			if (!ok)
+			{
+				Log::WriteError(log, Error::getterrorin(429, lt.table[i].sn, 0));     // '.' не у переменной-структуры
+				isValid = false;
+			}
+			break;
+		}
 		case LEX_REPEAT:
 		{
 			int k = i + 1;
@@ -590,18 +640,24 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 				char lex = lt.table[k].lexema;
 				if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 				{
-					
 					IT::Entry e = it.table[lt.table[k].idxTI];
-					if (e.value.vint < 1)
-					{
-						Log::WriteError(log, Error::getterrorin(426, lt.table[i].sn, 0));
-						isValid = false;
-					}
 					if (e.iddatatype == IT::STR || e.iddatatype == IT::CH)
 					{
 						Log::WriteError(log, Error::getterrorin(420, lt.table[i].sn, 0));
 						isValid = false;
 					}
+					else {
+						int val = it.table[lt.table[k].idxTI].value.vint;
+						bool isNeg = lt.table[k - 1].lexema == LEX_MINUS;
+						if (isNeg)
+							val *= -1;
+						if (val < 1)
+						{
+							Log::WriteError(log, Error::getterrorin(426, lt.table[i].sn, 0));
+							isValid = false;
+						}
+					}
+					
 				}
 				k++;
 			}

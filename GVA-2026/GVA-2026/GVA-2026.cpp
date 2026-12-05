@@ -67,10 +67,10 @@ int _tmain(int argc, _TCHAR* argv[])
 		
 		
 
-		if (!SemanticCheck(lex, log)) {
+		/*if (!SemanticCheck(lex, log)) {
 			cout << "Ошибка семантического анализа\n";
 			return -1;
-		}
+		}*/
 
 		PolNot::PolishNotationAll(lt, it);
 
