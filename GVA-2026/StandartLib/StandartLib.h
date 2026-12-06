@@ -37,11 +37,10 @@ namespace gva_std {
 	inline int          min(int a, int b) { return (a < b) ? a : b; }
 	inline unsigned int min(unsigned int a, unsigned int b) { return (a < b) ? a : b; }
 
-	inline std::string tell() {
-		std::string input;
-		std::getline(std::cin, input);
-		return input;
-	}
+	inline void tell(int& a) { std::string s; std::getline(std::cin, s); try { a = std::stoi(s); } catch (...) { a = 0; } }
+	inline void tell(unsigned int& a) { std::string s; std::getline(std::cin, s); try { a = (unsigned)std::stoul(s); } catch (...) { a = 0; } }
+	inline void tell(std::string& a) { std::getline(std::cin, a); }
+	inline void tell(char& a) { std::string s; std::getline(std::cin, s); a = s.empty() ? 0 : s[0]; }
 
 	inline std::string log(int value) {
 		std::string out = std::to_string(value);

@@ -26,7 +26,24 @@ extern "C" {
 	const char* __stdcall rt_logLineStr(const char* s) { gva_std::logLine(std::string(safe(s))); return safe(s); }
 	const char* __stdcall rt_logLineCh(int v) { return heapStr(gva_std::logLine((char)v)); }
 
-	const char* __stdcall rt_tell(const char*) { return heapStr(gva_std::tell()); }
+	void __stdcall rt_tellInt(int* p) {
+		std::string s; std::getline(std::cin, s);
+		try { *p = std::stoi(s); }
+		catch (...) { *p = 0; }
+	}
+	void __stdcall rt_tellUns(unsigned int* p) {
+		std::string s; std::getline(std::cin, s);
+		try { *p = (unsigned int)std::stoul(s); }
+		catch (...) { *p = 0; }
+	}
+	void __stdcall rt_tellCh(int* p) {
+		std::string s; std::getline(std::cin, s);
+		*p = s.empty() ? 0 : (unsigned char)s[0];
+	}
+	void __stdcall rt_tellStr(char** p) {
+		std::string s; std::getline(std::cin, s);
+		*p = _strdup(s.c_str()); 
+	}
 
 	const char* __stdcall rt_date(void) { return heapStr(gva_std::date()); }
 	const char* __stdcall rt_time(void) { return heapStr(gva_std::time()); }

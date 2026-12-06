@@ -9,7 +9,7 @@
 
 namespace IT      // таблица идентификаторов
 {
-    enum IDDATATYPE { INT = 1, STR = 2, UNSINT = 3, CH = 4, STRUCT = 5};          // типы данных идентификаторов: integer, string
+    enum IDDATATYPE { INT = 1, STR = 2, UNSINT = 3, CH = 4, STRUCT = 5, VOID = 6};          // типы данных идентификаторов: integer, string
     enum IDTYPE { V = 1, F = 2, P = 3, L = 4, STDL = 5, S = 6, FIELD = 7 };      // типы идентификаторов: переменная, функция, параметр, литерал
     enum SI {OCT = 1, DEC = 2};
 

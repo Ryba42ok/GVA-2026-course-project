@@ -623,9 +623,9 @@ struct stFunc {
 
 
 stFunc standartLib[] = {
-	{"log", IT::STR},
-	{"logLine", IT::STR},
-	{"tell", IT::STR},
+	{"log", IT::VOID},
+	{"logLine", IT::VOID},
+	{"tell", IT::VOID},
 	{"date", IT::STR},
 	{"time", IT::STR},
 	{"swap", IT::INT},
@@ -677,6 +677,10 @@ namespace Lexer {
 				{
 					libEntry.value.vstr[0].len = 0;
 					libEntry.value.vstr[0].str[0] = TI_STR_DEFAULT;
+				}
+				else if (standartLib[s].datatype == IT::VOID)
+				{
+					libEntry.value.vint = 0;
 				}
 				IT::Add(it, libEntry);
 			}

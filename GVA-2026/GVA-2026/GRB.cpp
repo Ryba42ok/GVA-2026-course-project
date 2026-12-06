@@ -141,6 +141,7 @@ namespace GRB {
 				Rule::Chain(13, TS('f'), TS('u'), TS('t'), TS('i'), TS('('), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}'), NS('S')),
 
 				Rule::Chain(11, TS('f'), TS('t'), TS('b'), TS('('), TS(')'), TS('{'), NS('N'), TS('r'), NS('E'), TS(';'), TS('}')),
+				Rule::Chain(10, TS('f'), TS('t'), TS('b'), TS('('), TS(')'), TS('{'), TS('r'), NS('E'), TS(';'), TS('}')),
 
 				Rule::Chain(5, TS('d'), TS('t'), TS('i'), TS(';'), NS('S')),
 				Rule::Chain(7, TS('d'), TS('t'), TS('i'), TS('='), NS('E'), TS(';'), NS('S')),

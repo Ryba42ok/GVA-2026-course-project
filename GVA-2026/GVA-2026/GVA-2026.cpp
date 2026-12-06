@@ -39,8 +39,7 @@ int _tmain(int argc, _TCHAR* argv[])
 
 		Lexer::LEX lex = Lexer::analyse(in, lt, it);
 
-		Log::WriteLT(log, lt);
-		Log::WriteIT(log, it);
+		
 
 		MFST::Mfst mfst(lex, GRB::getGreibach());  // создаём автомат
 		
@@ -78,7 +77,8 @@ int _tmain(int argc, _TCHAR* argv[])
 
 		PolNot::PolishNotationAll(lt, it);
 
-		
+		Log::WriteLT(log, lt);
+		Log::WriteIT(log, it);
 		
 		Generation::generateAssembly(lex);
 	}

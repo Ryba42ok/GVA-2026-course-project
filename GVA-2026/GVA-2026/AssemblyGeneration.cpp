@@ -9,11 +9,11 @@
 
 namespace Generation {
 	std::ofstream* stream = nullptr;
-
+	bool lastWasReturn = false;
 	namespace {
 		const char* RUNTIME_LIB = "StandartLib.lib";    
 
-		enum class DT { INT, UNS, STR, CH };
+		enum class DT { INT, UNS, STR, CH, VOID };
 
 		Lexer::LEX* L = nullptr;
 
@@ -59,6 +59,8 @@ namespace Generation {
 				return DT::UNS;
 			case IT::IDDATATYPE::CH:
 				return DT::CH;
+			case IT::IDDATATYPE::VOID:     
+				return DT::VOID;
 			default:
 				return DT::INT;
 			}
@@ -93,12 +95,13 @@ namespace Generation {
 		const RtFunc RT[] = {
 			{"rt_logInt", 1}, {"rt_logUns", 1}, {"rt_logStr", 1},
 			{"rt_logLineInt", 1}, {"rt_logLineUns", 1}, {"rt_logLineStr", 1},
-			{"rt_tell", 1}, {"rt_date", 0}, {"rt_time", 0},
+			{"rt_date", 0}, {"rt_time", 0},
 			{"rt_swap", 2},                    
 			{"rt_maxInt", 2}, {"rt_maxUns", 2}, {"rt_minInt", 2}, {"rt_minUns", 2},
 			{"rt_concat", 2},                 
 			{"rt_strcmp", 2},
 			{"rt_logCh", 1}, {"rt_logLineCh", 1},
+			{"rt_tellInt", 1}, {"rt_tellUns", 1}, {"rt_tellStr", 1}, {"rt_tellCh", 1},
 		};
 
 		std::string stdTarget(const std::string& name, DT first) {
@@ -108,6 +111,7 @@ namespace Generation {
 			if (name == "max")     return "rt_max" + sfx;
 			if (name == "min")     return "rt_min" + sfx;
 			if (name == "swap")    return "rt_swap";
+			if (name == "tell")    return "rt_tell" + sfx;
 			return "rt_" + name;
 		}
 
@@ -254,16 +258,20 @@ namespace Generation {
 					int n = (ts.size() > base) ? (int)(ts.size() - base) : 0;
 					const IT::Entry& f = ent(fti);
 					DT resType = dtype(f);
+					bool isVoid = (f.iddatatype == IT::IDDATATYPE::VOID);
 					if (isStd(f)) {
 						DT first = n > 0 ? ts[ts.size() - n] : DT::INT;
 						std::string nm = idStr(f);
 						emit("call " + stdTarget(nm, first));
 						if ((nm == "max" || nm == "min") && n > 0) resType = first;
 					}
-					else emit("call " + asmFunc(fti));     
+					else 
+						emit("call " + asmFunc(fti));     
 					ts.resize(ts.size() - n);
-					emit("push eax");
-					ts.push_back(resType);
+					if (!isVoid) {                       // у void результата нет
+						emit("push eax");
+						ts.push_back(resType);
+					}
 					break;
 				}
 				case LEX_DOT: {
@@ -308,10 +316,13 @@ namespace Generation {
 						break;
 					case '-': emit("sub eax, ebx\npush eax"); break;
 					case '*': emit("imul eax, ebx\npush eax"); break;
-					case '/':
+					case '/': {
+						std::string s = std::to_string(nextId());
+						emit("test ebx, ebx\njnz dz_ok_" + s + "\ncall divzero_err\ndz_ok_" + s + ":");
 						if (uns) emit("xor edx, edx\ndiv ebx\npush eax");
 						else     emit("cdq\nidiv ebx\npush eax");
 						break;
+					}
 					case 'p': {                              
 						int id = nextId();
 						std::string s = std::to_string(id);
@@ -428,7 +439,15 @@ namespace Generation {
 		int genCallStmt(int i) {
 			int end = findChar(i, ';');
 			const IT::Entry& f = ent(tiIdx(i));
-			if (isStd(f) && idStr(f) == "swap") {              
+			if (isStd(f) && idStr(f) == "tell") {
+				int k = i + 2, ti;
+				std::string target;
+				if (isFieldAccess(k)) { target = fieldAsm(tiIdx(k), tiIdx(k + 2)); ti = tiIdx(k + 2); }
+				else { target = asmName(tiIdx(k));               ti = tiIdx(k); }
+				emit("lea eax, " + target + "\npush eax");
+				emit("call " + stdTarget("tell", dtype(ent(ti))));
+			}
+			else if (isStd(f) && idStr(f) == "swap") {              
 				for (int k = i + 2; k < end; k++) {
 					if (isFieldAccess(k)) { 
 						emit("push offset " + fieldAsm(tiIdx(k), tiIdx(k + 2))); 
@@ -440,8 +459,10 @@ namespace Generation {
 				emit("call rt_swap");
 			}
 			else {
+				const IT::Entry& callee = ent(tiIdx(i));
 				genRPN(infixToRPN(i, end));
-				emit("pop eax");                              
+				if (callee.iddatatype != IT::IDDATATYPE::VOID)
+					emit("pop eax");             // выбросить результат невоидовой функции
 			}
 			return end;
 		}
@@ -449,8 +470,9 @@ namespace Generation {
 		int genReturn(int i) {
 			int end = findChar(i, ';');
 			if (end == i + 1) emit("xor eax, eax");
-			else { genRPN(infixToRPN(i + 1, end)); emit("pop eax"); }
+			else { genRPN(readRPN(i + 1, end)); emit("pop eax"); }
 			emit("ret");
+			lastWasReturn = true;
 			return end;
 		}
 
@@ -547,11 +569,14 @@ namespace Generation {
 			case 'R':
 				emit("dec repcnt_" + s + "\njmp rep_" + s + "\nendrep_" + s + ":");
 				break;
-			case 'F':
-				emit("xor eax, eax\nret\n" + b.name + " ENDP\n");
+			case 'F': {
+				if (!lastWasReturn) 
+					emit("xor eax, eax\nret 0");
+				emit(b.name + " ENDP\n");
 				break;
+			}
 			case 'M':
-				emit("xor eax, eax\nret\nmain ENDP\n");
+				emit("xor eax, eax\npush 0\ncall ExitProcess\nmain ENDP\n");
 				break;
 			}
 			return i;
@@ -606,6 +631,13 @@ namespace Generation {
 			}
 		}
 
+		const std::string divHandler =
+			"divzero_err PROC\n"
+			"\tpush offset _divzero\n"
+			"\tcall rt_logLineStr\n"
+			"\tpush 1\n"
+			"\tcall ExitProcess\n"
+			"divzero_err ENDP\n\n";
 		
 		std::ostringstream consts, datas;
 		std::ostringstream structDefs;
@@ -648,7 +680,6 @@ namespace Generation {
 		for (auto& d : extraData) datas << "\t" << d << "\n";
 
 		std::string body = code.str();
-		replaceMarker(body, "\t; @@GLOBAL_INIT@@\n", ginit.str());
 
 		std::ostringstream out;
 		out << ".586\n.model flat, stdcall\n";
@@ -661,10 +692,10 @@ namespace Generation {
 			for (int k = 0; k < r.params; k++) out << (k ? ", :DWORD" : " :DWORD");
 			out << "\n";
 		}
-		out << "\n.stack 4096\n\n" << structDefs.str() << ".const\n\t_empty byte 0\n" << consts.str();
+		out << "\n.stack 4096\n\n" << structDefs.str() << ".const\n\t_empty byte 0\n\t_divzero byte \"Error: division by zero\", 0\n" << consts.str();
 
 		out << "\n.data\n" << datas.str();
-		out << "\n.code\n" << body << "\nend\n";
+		out << "\n.code\n" << divHandler << body << "\nend\n";
 
 		*stream << out.str();
 		stream->close();

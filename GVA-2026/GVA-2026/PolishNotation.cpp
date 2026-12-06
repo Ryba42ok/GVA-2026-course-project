@@ -233,7 +233,7 @@ namespace PolNot {
 				PolishNotation(i, lt, it, LEX_TIMES);
 				break;
 			}
-			case LEX_CYCLE:    // заголовок cycle генератор разбирает сам
+			case LEX_CYCLE:
 				while (i < lt.size && LT::GetEntry(lt, i).lexema != LEX_LEFTBRACE) i++;
 				break;
 			case LEX_IF:

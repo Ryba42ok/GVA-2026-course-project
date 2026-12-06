@@ -95,6 +95,14 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 		return lt.table[k].lexema == LEX_ID && k + 1 < lt.size &&
 			lt.table[k + 1].lexema == LEX_DOT;
 		};
+	auto isVoidCall = [&](int k) -> bool {
+		return k + 1 < lt.size &&
+			lt.table[k].lexema == LEX_ID &&
+			lt.table[k].idxTI != TI_NULLIDX &&
+			lt.table[k + 1].lexema == LEX_LEFTHESIS &&
+			it.table[lt.table[k].idxTI].iddatatype == IT::VOID;
+		};
+
 
 	for (const auto& entry : stdLibSignatures)
 	{
@@ -424,20 +432,23 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 					{
 						// тип возврата функции сравниваем с левой частью
 						IT::IDDATATYPE retType = it.table[lt.table[k].idxTI].iddatatype;
-						if (isBitOp && retType == IT::STR)
+						if (retType == IT::VOID)
 						{
-							Log::WriteError(log, Error::getterrorin(424, lt.table[i].sn, 0));
+							Log::WriteError(log, Error::getterrorin(433, lt.table[i].sn, 0));
 							isValid = false;
 						}
-
-						
-
-						if (leftType != retType)
-						{
-							Log::WriteError(log, Error::getterrorin(410, lt.table[i].sn, 0));
-							isValid = false;
+						else {
+							if (isBitOp && retType == IT::STR)
+							{
+								Log::WriteError(log, Error::getterrorin(424, lt.table[i].sn, 0));
+								isValid = false;
+							}
+							if (leftType != retType)
+							{
+								Log::WriteError(log, Error::getterrorin(410, lt.table[i].sn, 0));
+								isValid = false;
+							}
 						}
-
 						k += 2;
 						int callDepth = 1;
 						while (k < lt.size && callDepth > 0)
@@ -534,7 +545,19 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 
 			std::string rawId = it.table[lt.table[i].idxTI].id;
 			std::string cleanName = getCleanId(rawId, currentFuncName, inFunction);
-
+			if (rawId == "tell")
+			{
+				char before = i > 0 ? lt.table[i - 1].lexema : '\0';
+				bool asStatement = before == LEX_SEMICOLON || before == LEX_LEFTBRACE || before == LEX_BRACELET;
+				bool argIsVar = i + 3 < lt.size && lt.table[i + 2].lexema == LEX_ID &&
+					(lt.table[i + 3].lexema == LEX_RIGHTHESIS ||
+						(lt.table[i + 3].lexema == LEX_DOT && i + 5 < lt.size && lt.table[i + 5].lexema == LEX_RIGHTHESIS));
+				if (!asStatement || !argIsVar)
+				{
+					Log::WriteError(log, Error::getterrorin(432, lt.table[i].sn, 0)); // tell: аргумент должен быть переменной, вызов только оператором
+					isValid = false;
+				}
+			}
 			if (i + 1 < lt.size && lt.table[i + 1].lexema == LEX_LEFTHESIS)
 			{
 				if (!declaredFuncs.count(rawId) && it.table[lt.table[i].idxTI].idtype != IT::STDL) {
@@ -601,15 +624,15 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 						Log::WriteError(log, Error::getterrorin(415, lt.table[i].sn, 0));
 						isValid = false;
 					}
-
-					for (int idx = 0; idx < expected.size(); ++idx)
-					{
-						if (expected[idx].count(actualArgTypes[idx]) == 0)
+					else
+						for (int idx = 0; idx < expected.size(); ++idx)
 						{
-							Log::WriteError(log, Error::getterrorin(416, lt.table[i].sn, 0));
-							isValid = false;
+							if (expected[idx].count(actualArgTypes[idx]) == 0)
+							{
+								Log::WriteError(log, Error::getterrorin(416, lt.table[i].sn, 0));
+								isValid = false;
+							}
 						}
-					}
 				}
 			}
 			else {
@@ -710,6 +733,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 			int k = i + 1;
 			while (k < lt.size && lt.table[k].lexema != LEX_TIMES && lt.table[k].lexema != LEX_LEFTBRACE)
 			{
+				if (isVoidCall(k))
+				{
+					Log::WriteError(log, Error::getterrorin(433, lt.table[i].sn, 0));
+					isValid = false;
+				}
 				if (isStructVarBeforeDot(k)) 
 				{ 
 					k++; 
@@ -744,6 +772,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 		case LEX_UNTIL:
 		{
 			int k = i + 1;
+			if (isVoidCall(k))
+			{
+				Log::WriteError(log, Error::getterrorin(433, lt.table[i].sn, 0));
+				isValid = false;
+			}
 			while (k < lt.size && lt.table[k].lexema != LEX_LEFTBRACE && lt.table[k].lexema != LEX_SEMICOLON)
 			{
 				char lex = lt.table[k].lexema;
@@ -764,6 +797,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 		{
 			// В условии if проверяем идентичность типов операндов (строки допустимы, но только со строками)
 			int k = i + 1;
+			if (isVoidCall(k))
+			{
+				Log::WriteError(log, Error::getterrorin(433, lt.table[i].sn, 0));
+				isValid = false;
+			}
 			bool hasType = false;
 			IT::IDDATATYPE condType = IT::INT;
 
@@ -800,6 +838,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 		case LEX_CYCLE:
 		{
 			int k = i + 1;
+			if (isVoidCall(k))
+			{
+				Log::WriteError(log, Error::getterrorin(433, lt.table[i].sn, 0));
+				isValid = false;
+			}
 			while (k < lt.size && lt.table[k].lexema != LEX_LEFTBRACE)
 			{
 				char lex = lt.table[k].lexema;

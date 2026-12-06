@@ -61,11 +61,10 @@ namespace In
                     continue;
                 }
 
-                if (buf == '$' && !isStrLitBr)
-                {
-                    while (ifs.get(ch) && ch != '\n')
-                        continue;
-                    col = 0;
+                if (buf == '$' && !isStrLitBr) {
+                    while (ifs.get(ch) && ch != '\n');
+                    in.text[in.size++] = '|';          // строка-комментарий тоже считается строкой
+                    line++; col = 0;
                     continue;
                 }
 
@@ -80,14 +79,13 @@ namespace In
             } break;
 
             default: {
-                if ((in.size != 0 && in.text[in.size - 1] == '|' && buf == '\n') || (buf == '\n' && in.size == 0) || buf == '\t')
-                {
-                    in.ignor++;
-                    continue;
-                }
-
                 in.text[in.size++] = (unsigned char)code;
-                col++;
+                if (buf == IN_CODE_ENDL)  { 
+                    line++; 
+                    col = 0; 
+                }
+                else 
+                    col++;
             } break;
 
             }
