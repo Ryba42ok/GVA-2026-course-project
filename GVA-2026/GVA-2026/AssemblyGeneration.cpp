@@ -120,99 +120,15 @@ namespace Generation {
 		std::vector<Tok> readRPN(int a, int b) {
 			std::vector<Tok> v;
 			for (int k = a; k < b; k++) {
+				if (lx(k) == LEX_EMPTY) continue;
 				if (isFieldAccess(k) && k + 2 < b) {
-					v.push_back({ LEX_DOT, tiIdx(k), tiIdx(k + 2) });   // ti = переменная, n = поле
+					v.push_back({ LEX_DOT, tiIdx(k), tiIdx(k + 2) });
 					k += 2;
 					continue;
 				}
 				v.push_back({ lx(k), tiIdx(k), lx(k) == '@' ? callArgs(k) : 0 });
 			}
 			return v;
-		}
-
-		struct InfixParser {
-			int pos, end;
-			std::vector<Tok> out;
-			InfixParser(int a, int b) : pos(a), end(b) {}
-
-			char cur() { return pos < end ? lx(pos) : '\0'; }
-
-			static int prec(char c) {
-				switch (c) {
-				case 'k': return 1;                       
-				case 'j': return 2;                       
-				case 'o': return 3;                       
-				case '^': return 4;                       
-				case '&': return 5;                       
-				case '>': case '<': case 'q': case '!': case '#': case 'm': return 6;
-				case '+': case '-': return 7;
-				case '*': case '/': return 8;
-				case 'p': return 9;
-				}
-				return 0;
-			}
-
-			void parseExpr(int minPrec) {
-				parseUnary();
-				for (;;) {
-					char op = cur();
-					int p = prec(op);
-					if (p == 0 || p < minPrec) break;
-					pos++;
-					parseExpr(op == 'p' ? p : p + 1);
-					out.push_back({ op, 0, 0 });
-				}
-			}
-			void parseUnary() {
-				char c = cur();
-				if (c == '-' || c == 's') { pos++; parseUnary(); out.push_back({ 's', 0, 0 }); }
-				else if (c == '~' || c == 'y') { pos++; parseUnary(); out.push_back({ c, 0, 0 }); }
-				else parsePrimary();
-			}
-			void parsePrimary() {
-				char c = cur();
-				if (c == '(') {
-					pos++; parseExpr(1);
-					if (cur() == ')') pos++;
-				}
-				else if (c == 'l') { out.push_back({ 'l', tiIdx(pos), 0 }); pos++; }
-				else if (c == 'i') {
-					if (isFieldAccess(pos) && pos + 2 < end) {
-						out.push_back({ LEX_DOT, tiIdx(pos), tiIdx(pos + 2) });
-						pos += 3;
-					}
-					else if (lx(pos + 1) == '(' && pos + 1 < end) {
-						int fti = tiIdx(pos);
-						pos += 2;
-						out.push_back({ 'i', fti, 0 });
-						int n = 0;
-						if (cur() != ')') {
-							for (;;) {
-								parseExpr(1); n++;
-								if (cur() == ',') { 
-									pos++; 
-									continue; 
-								}
-								break;
-							}
-						}
-						if (cur() == ')') pos++;
-						out.push_back({ '@', 0, n });
-					}
-					else { 
-						out.push_back({ 'i', tiIdx(pos), 0 }); 
-						pos++; 
-					}
-				}
-				else if (pos < end) 
-					pos++;                        
-			}
-		};
-
-		std::vector<Tok> infixToRPN(int a, int b) {
-			InfixParser p(a, b);
-			p.parseExpr(1);
-			return p.out;
 		}
 
 		const char* setcc(char op, bool uns) {
@@ -460,9 +376,9 @@ namespace Generation {
 			}
 			else {
 				const IT::Entry& callee = ent(tiIdx(i));
-				genRPN(infixToRPN(i, end));
+				genRPN(readRPN(i, end));
 				if (callee.iddatatype != IT::IDDATATYPE::VOID)
-					emit("pop eax");             // выбросить результат невоидовой функции
+					emit("pop eax");
 			}
 			return end;
 		}
@@ -500,26 +416,41 @@ namespace Generation {
 
 		int genCycle(int i) {
 			int b = findChar(i, '{');
-			int close = b - 1;                                   
+			int close = b - 1;
 			int id = nextId();
 			std::string s = std::to_string(id);
 			int c1 = -1, c2 = -1, depth = 0;
-			for (int k = i + 2; k < close; k++) {                
+			for (int k = i + 2; k < close; k++) {
 				if (lx(k) == '(') depth++;
 				else if (lx(k) == ')') depth--;
 				else if (lx(k) == ',' && depth == 0) {
 					if (c1 < 0) c1 = k; else if (c2 < 0) c2 = k;
 				}
 			}
-			if (lx(i + 3) == '=')                                
-				genAssign(tiIdx(i + 2), infixToRPN(i + 4, c1));
+
+			auto assignPart = [&](int a, int bnd) {
+				while (a < bnd && lx(a) == LEX_EMPTY) a++;
+				int eq = -1;
+				for (int k = a; k < bnd; k++)
+					if (lx(k) == '=') { 
+						eq = k; 
+						break;
+					}
+				if (eq < 0) 
+					return;                        
+				std::string target = isFieldAccess(a) ? fieldAsm(tiIdx(a), tiIdx(a + 2)) : asmName(tiIdx(a));
+				genAssignTo(target, readRPN(eq + 1, bnd));
+			};
+
+			assignPart(i + 2, c1);                         // инициализация
 			emit("cycle_" + s + ":");
-			genRPN(infixToRPN(c1 + 1, c2));
+			genRPN(readRPN(c1 + 1, c2));                   // условие
 			emit("pop eax\ntest eax, eax\njz endcycle_" + s);
+
 			Block blk{ 'C', id, "", "" };
-			if (lx(c2 + 2) == '=') {                           
+			{
 				std::ostringstream tmp; std::ostringstream* saved = O; O = &tmp;
-				genAssign(tiIdx(c2 + 1), infixToRPN(c2 + 3, close));
+				assignPart(c2 + 1, close);                 // шаг
 				O = saved; blk.step = tmp.str();
 			}
 			blocks.push_back(blk);
@@ -612,9 +543,9 @@ namespace Generation {
 			case LEX_DECLARE: i = genDeclaration(i); break;
 			case LEX_ID:
 				if (lx(i + 1) == LEX_DOT && lx(i + 3) == '=') i = genFieldAssignStmt(i);
-				else if (lx(i + 1) == '=') 
+				else if (lx(i + 1) == '=')
 					i = genAssignStmt(i);
-				else if (lx(i + 1) == '(') 
+				else if (tiIdx(i) != TI_NULLIDX && (isFunc(ent(tiIdx(i))) || isStd(ent(tiIdx(i)))))
 					i = genCallStmt(i);
 				break;
 			case LEX_STRUCTURE:                  // тело структуры кода не порождает

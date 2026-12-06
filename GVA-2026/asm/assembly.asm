@@ -86,7 +86,7 @@ s_struct ENDS
 	v_mask dword 0
 	v_namea dword offset _empty
 	v_greeting dword offset _empty
-	repcnt_1 dword 0
+	repcnt_2 dword 0
 
 .code
 divzero_err PROC
@@ -107,11 +107,20 @@ divzero_err ENDP
 	mov v_funcnow, eax
 	push 10
 	push 1
+	push 1
 	pop ebx
 	pop eax
 	sub eax, ebx
 	push eax
-	push 1
+	pop ebx
+	pop eax
+	test ebx, ebx
+	jnz dz_ok_1
+	call divzero_err
+dz_ok_1:
+	xor edx, edx
+	div ebx
+	push eax
 	pop eax
 	ret
 	f_func ENDP
@@ -263,10 +272,10 @@ divzero_err ENDP
 	mov v_i, eax
 	push 10
 	pop eax
-	mov repcnt_1, eax
-rep_1:
-	cmp repcnt_1, 0
-	jle endrep_1
+	mov repcnt_2, eax
+rep_2:
+	cmp repcnt_2, 0
+	jle endrep_2
 	push v_total
 	push v_i
 	push 2
@@ -275,13 +284,13 @@ rep_1:
 	mov ecx, ebx
 	mov ebx, eax
 	mov eax, 1
-pw_2:
+pw_3:
 	cmp ecx, 0
-	jbe pwe_2
+	jbe pwe_3
 	imul eax, ebx
 	dec ecx
-	jmp pw_2
-pwe_2:
+	jmp pw_3
+pwe_3:
 	push eax
 	pop ebx
 	pop eax
@@ -297,9 +306,9 @@ pwe_2:
 	push eax
 	pop eax
 	mov v_i, eax
-	dec repcnt_1
-	jmp rep_1
-endrep_1:
+	dec repcnt_2
+	jmp rep_2
+endrep_2:
 	push offset _lit68
 	call rt_logStr
 	push v_total
@@ -311,13 +320,13 @@ endrep_1:
 	mov ecx, ebx
 	mov ebx, eax
 	mov eax, 1
-pw_3:
+pw_4:
 	cmp ecx, 0
-	jle pwe_3
+	jle pwe_4
 	imul eax, ebx
 	dec ecx
-	jmp pw_3
-pwe_3:
+	jmp pw_4
+pwe_4:
 	push eax
 	call rt_logLineInt
 	push 2147483647
@@ -332,7 +341,7 @@ pwe_3:
 	push eax
 	pop eax
 	mov v_j, eax
-cycle_4:
+cycle_5:
 	push v_j
 	push 9
 	pop ebx
@@ -343,7 +352,7 @@ cycle_4:
 	push eax
 	pop eax
 	test eax, eax
-	jz endcycle_4
+	jz endcycle_5
 	push offset _lit78
 	call rt_logStr
 	push v_j
@@ -354,8 +363,8 @@ cycle_4:
 	push eax
 	pop eax
 	mov v_j, eax
-	jmp cycle_4
-endcycle_4:
+	jmp cycle_5
+endcycle_5:
 	push 49
 	pop eax
 	mov v_char, eax
@@ -371,14 +380,14 @@ endcycle_4:
 	push eax
 	pop eax
 	test eax, eax
-	jz else_5
+	jz else_6
 	push offset _lit83
 	call rt_logLineStr
-	jmp endif_5
-else_5:
+	jmp endif_6
+else_6:
 	push offset _lit84
 	call rt_logLineStr
-endif_5:
+endif_6:
 	push 5
 	push 4
 	pop ebx
@@ -404,9 +413,9 @@ endif_5:
 	pop ebx
 	pop eax
 	test ebx, ebx
-	jnz dz_ok_6
+	jnz dz_ok_7
 	call divzero_err
-dz_ok_6:
+dz_ok_7:
 	cdq
 	idiv ebx
 	push eax
