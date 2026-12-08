@@ -49,7 +49,7 @@ namespace Generation {
 			return std::string(e.id); 
 		}
 		std::string fieldName(const IT::Entry& f) {
-			return std::string(f.id).substr(strlen(f.structType));
+			return std::string(f.id).substr(strlen(f.structType) + 1);
 		}
 		std::string asmName(int ti) {
 			const IT::Entry& e = ent(ti);
@@ -499,7 +499,7 @@ namespace Generation {
 			int b = findChar(i, '{');
 			int id = nextId();
 			std::string s = std::to_string(id);
-			int to = (lx(b - 1) == 't') ? b - 1 : b;
+			int to = (lx(b - 1) == LEX_TIMES) ? b - 1 : b;
 			std::string cnt = "repcnt_" + s;
 			extraData.push_back(cnt + " dword 0");
 			DT d = genRPN(readRPN(i + 1, to));
@@ -564,8 +564,7 @@ namespace Generation {
 		if (!stream->is_open()) {
 			delete stream;
 			stream = nullptr;
-			std::cout << "ошибка открытия asm (отладочная)\n";
-			return;
+			throw ERROR_THROW(114);
 		}
 
 		L = &lex;
@@ -661,7 +660,7 @@ namespace Generation {
 		replaceMarker(body, "; @@GLOBAL_INIT@@", ginit.str());
 
 		std::ostringstream out;
-		out << ".586\n.model flat, stdcall\n";
+		out << ".586\n.model flat, stdcall\noption casemap:none\n";
 		out << "includelib kernel32.lib\nincludelib " << RUNTIME_LIB << "\n\n";
 		out << "ExitProcess PROTO, dwExitCode:DWORD\n";
 		out << "SetConsoleOutputCP PROTO, :DWORD\n";

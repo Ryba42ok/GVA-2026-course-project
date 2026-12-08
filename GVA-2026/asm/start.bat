@@ -45,6 +45,7 @@ if errorlevel 1 (
 :: ---------- 4. Успешное завершение ----------
 echo.
 echo [4/4] Сборка успешно завершена! Создан файл assembly.exe.
+assembly.exe
 goto script_end
 
 :no_vs

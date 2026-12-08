@@ -640,7 +640,7 @@ bool check(char* str, FST::FST fst) {
 }
 
 IT::IDDATATYPE getDataTypeFromWord(const char* word, LT::LexTable& lt) {
-	if (strcmp(word, "integer") == 0 && LT::GetEntry(lt, lt.size - 2).lexema == LEX_UNS && lt.size >= 2)
+	if (strcmp(word, "integer") == 0 && lt.size >= 2 && LT::GetEntry(lt, lt.size - 2).lexema == LEX_UNS)
 		return IT::UNSINT;
 	if (strcmp(word, "integer") == 0)
 		return IT::INT;
@@ -717,7 +717,7 @@ namespace Lexer {
 				int len = 0;
 				while ((in.size > i && (('a' <= in.text[i] && in.text[i] <= 'z') || 'A' <= in.text[i] && in.text[i] <= 'Z')) || ('0' <= in.text[i] && in.text[i] <= '9')) {
 					if (len >= ID_MAXSIZE) 
-						throw ERROR_THROW_IN(113, line, col);
+						throw ERROR_THROW_IN(205, line, col);
 					col++;
 					buf[len++] = in.text[i++];
 				}
@@ -880,7 +880,7 @@ namespace Lexer {
 
 					//не стандартная
 					if (strlen(buf) >= ID_MAXSIZE)
-						throw ERROR_THROW_IN(113, line, col);
+						throw ERROR_THROW_IN(205, line, col);
 					int idLen = (len > ID_MAXSIZE) ? ID_MAXSIZE : len;
 					char id[ID_MAXSIZE] = { 0 };
 					strcpy_s(id, buf);
@@ -898,7 +898,8 @@ namespace Lexer {
 					bool isFuncDecl = (lt.size >= 2 && prevLex(2) == LEX_FUNC &&  prevLex(1) == LEX_TYPE) || (lt.size >= 3 && prevLex(3) == LEX_FUNC && prevLex(2) == LEX_UNS && prevLex(1) == LEX_TYPE);
 
 					
-					bool isParamDecl = (prevLex(1) == LEX_TYPE && (prevLex(2) == LEX_LEFTHESIS || prevLex(2) == LEX_COMMA));
+					bool isParamDecl = (prevLex(1) == LEX_TYPE && (prevLex(2) == LEX_LEFTHESIS || prevLex(2) == LEX_COMMA))
+						|| (prevLex(1) == LEX_TYPE && prevLex(2) == LEX_UNS && (prevLex(3) == LEX_LEFTHESIS || prevLex(3) == LEX_COMMA));
 
 					bool isVarDecl = ((lt.size >= 2 && prevLex(2) == LEX_DECLARE && (prevLex(1) == LEX_TYPE)) || (lt.size >= 3 && prevLex(3) == LEX_DECLARE && prevLex(2) == LEX_UNS && (prevLex(1) == LEX_TYPE)));
 
@@ -919,10 +920,18 @@ namespace Lexer {
 
 
 					char fullId[ID_MAXSIZE] = { 0 };
-					if (isFuncDecl || isStructDecl || (currentFunction[0] == '\0' && currentStruct[0] == '\0') || strlen(currentFunction) + strlen(id) >= ID_MAXSIZE)
+					
+					const char* scopeName = currentFunction[0] ? currentFunction : currentStruct;
+					if (isFuncDecl || isStructDecl || scopeName[0] == '\0')
 						strcpy_s(fullId, id);
+					else if (strlen(scopeName) + 1 + strlen(id) >= ID_MAXSIZE) {
+						if (isDecl)
+							throw ERROR_THROW_IN(205, line, col);
+							strcpy_s(fullId, id);                
+					}
 					else {
-						strcpy_s(fullId, currentFunction[0] ? currentFunction : currentStruct);
+						strcpy_s(fullId, scopeName);
+						strcat_s(fullId, "_");
 						strcat_s(fullId, id);
 					}
 
@@ -933,7 +942,10 @@ namespace Lexer {
 						IT::Entry& var = it.table[LT::GetEntry(lt, lt.size - 2).idxTI];
 						if (var.iddatatype != IT::STRUCT || var.structType[0] == '\0')
 							throw ERROR_THROW_IN(134, line, col);   // точка не у структуры
+						if (strlen(var.structType) + 1 + strlen(id) >= ID_MAXSIZE)   // FIX-2
+							throw ERROR_THROW_IN(130, line, col);
 						strcpy_s(fullId, var.structType);
+						strcat_s(fullId, "_");
 						strcat_s(fullId, id);
 						index = IT::IsId(it, fullId);
 						if (index == TI_NULLIDX) 
@@ -1141,7 +1153,7 @@ namespace Lexer {
 					continue;
 				}
 				else
-					throw ERROR_THROW_IN(126, line, col);
+					throw ERROR_THROW_IN(208, line, col);
 			}
 
 			if (in.text[i] == '\'') {
@@ -1222,6 +1234,7 @@ namespace Lexer {
 					LT::Add(lt, entry);
 					continue;
 				}
+				throw ERROR_THROW_IN(209, line, col);
 			}
 
 			char code[3];
@@ -1311,7 +1324,7 @@ namespace Lexer {
 				continue;
 			}
 			if (check(code, typeMinus)) {
-				if (lt.table[lt.size - 1].lexema == LEX_MINUS)
+				if (lt.size > 0 && lt.table[lt.size - 1].lexema == LEX_MINUS)
 					throw ERROR_THROW_IN(116, line, col);
 				LT::Entry entr = { LEX_MINUS, line };
 				LT::Add(lt, entr);

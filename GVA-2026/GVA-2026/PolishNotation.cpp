@@ -261,7 +261,7 @@ namespace PolNot {
 				if (prev != LEX_SEMICOLON && prev != LEX_LEFTBRACE && prev != LEX_BRACELET) break;
 				int idx = lt.table[i].idxTI;
 				if (idx == TI_NULLIDX) break;
-				const char* nm = IT::GetEntry(it, idx).id;
+				const char* nm = it.table[idx].id;
 				if (strcmp(nm, "tell") == 0 || strcmp(nm, "swap") == 0) break;
 				int end = i;
 				while (end < lt.size && LT::GetEntry(lt, end).lexema != LEX_SEMICOLON) end++;

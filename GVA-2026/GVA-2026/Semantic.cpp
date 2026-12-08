@@ -149,6 +149,14 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 			if (i + 1 < lt.size && lt.table[i + 1].lexema == LEX_UNS)
 				idIndx = i + 3;
 
+			if (idIndx < lt.size && lt.table[idIndx].idxTI != TI_NULLIDX &&
+				it.table[lt.table[idIndx].idxTI].idtype == IT::STDL)   // FIX-15: declare integer max;
+			{
+				Log::WriteError(log, Error::getterrorin(434, lt.table[i].sn, 0));
+				isValid = false;
+				break;
+			}
+
 			if (idIndx < lt.size && lt.table[idIndx].idxTI != TI_NULLIDX)
 			{
 				std::string name = getCleanId(it.table[lt.table[idIndx].idxTI].id, currentFuncName, inFunction);
@@ -231,6 +239,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 					if (lt.table[p].lexema == LEX_ID && lt.table[p].idxTI != TI_NULLIDX)
 					{
 						IT::Entry pe = it.table[lt.table[p].idxTI];
+						if (pe.idtype == IT::STDL)   // FIX-15: параметр с именем функции библиотеки
+						{
+							Log::WriteError(log, Error::getterrorin(434, lt.table[i].sn, 0));
+							isValid = false;
+						}
 						std::string cleanParam = getCleanId(pe.id, currentFuncName, true);
 
 						if (globalVars.count(cleanParam))
@@ -313,6 +326,21 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 					if (lex == LEX_SEMICOLON)
 					{
 						break;
+					}
+					if (lex == LEX_ID && k + 1 < lt.size && lt.table[k + 1].lexema == LEX_LEFTHESIS)
+					{
+						if (lt.table[k].idxTI != TI_NULLIDX && it.table[lt.table[k].idxTI].iddatatype != currentFuncType)
+						{
+							Log::WriteError(log, Error::getterrorin(411, lt.table[i].sn, 0));
+							isValid = false;
+						}
+						int d = 0;
+						for (k = k + 1; k < lt.size; k++)
+						{
+							if (lt.table[k].lexema == LEX_LEFTHESIS) d++;
+							else if (lt.table[k].lexema == LEX_RIGHTHESIS && --d == 0) break;
+						}
+						continue;
 					}
 					if ((lex == LEX_ID || lex == LEX_LITERAL) && lt.table[k].idxTI != TI_NULLIDX)
 					{
@@ -543,7 +571,9 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 
 			bool isParamDeclName =
 				(i >= 2 && lt.table[i - 1].lexema == LEX_TYPE &&
-					(lt.table[i - 2].lexema == LEX_LEFTHESIS || lt.table[i - 2].lexema == LEX_COMMA));
+					(lt.table[i - 2].lexema == LEX_LEFTHESIS || lt.table[i - 2].lexema == LEX_COMMA)) ||
+				(i >= 3 && lt.table[i - 1].lexema == LEX_TYPE && lt.table[i - 2].lexema == LEX_UNS &&  
+					(lt.table[i - 3].lexema == LEX_LEFTHESIS || lt.table[i - 3].lexema == LEX_COMMA));
 			if (isParamDeclName)
 				break;
 
@@ -569,6 +599,25 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 					isValid = false;
 				}
 
+				{
+					bool hasS = false, hasBad = false;
+					int d2 = 1;
+					for (int q = i + 2; q < lt.size && d2 > 0; q++)
+					{
+						char l = lt.table[q].lexema;
+						if (l == LEX_LEFTHESIS) d2++;
+						else if (l == LEX_RIGHTHESIS) d2--;
+						else if (l == LEX_COMMA && d2 == 1) { if (hasS && hasBad) break; hasS = hasBad = false; }
+						else if ((l == LEX_ID || l == LEX_LITERAL) && lt.table[q].idxTI != TI_NULLIDX &&
+							it.table[lt.table[q].idxTI].iddatatype == IT::STR) hasS = true;
+						else if (l == LEX_MINUS || l == LEX_STAR || l == LEX_DIRSLASH || l == LEX_DEGREE) hasBad = true;
+					}
+					if (hasS && hasBad)
+					{
+						Log::WriteError(log, Error::getterrorin(424, lt.table[i].sn, 0));
+						isValid = false;
+					}
+				}
 				auto sigIt = funcSignatures.find(rawId);
 				if (sigIt != funcSignatures.end())
 				{

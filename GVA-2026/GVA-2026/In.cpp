@@ -55,7 +55,8 @@ namespace In
                     col++;
             } break;
             case IN::T: {
-
+                if (buf == '\t' && !isStrLitBr)  
+                    buf = ' ';
                 if (buf == '\"' && !isStrLitBr)
                     isStrLitBr = true;
                 else if (buf == '\"' && isStrLitBr)

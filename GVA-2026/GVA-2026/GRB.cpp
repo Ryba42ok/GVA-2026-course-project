@@ -183,11 +183,11 @@ namespace GRB {
 				Rule::Chain(3, TS('i'), NS('A'), TS(';')),
 				Rule::Chain(4, TS('i'), NS('A'), TS(';'), NS('N')),
 
-				Rule::Chain(6, TS('g'), NS('E'), TS('t'), TS('{'), NS('N'), TS('}')),
-				Rule::Chain(7, TS('g'), NS('E'), TS('t'), TS('{'), NS('N'), TS('}'), NS('N')),
+				Rule::Chain(6, TS('g'), NS('E'), TS('x'), TS('{'), NS('N'), TS('}')),
+				Rule::Chain(7, TS('g'), NS('E'), TS('x'), TS('{'), NS('N'), TS('}'), NS('N')),
 
-				Rule::Chain(8, TS('g'), TS('('), NS('E'), TS(')'), TS('t'), TS('{'), NS('N'), TS('}')),
-				Rule::Chain(9, TS('g'), TS('('), NS('E'), TS(')'), TS('t'), TS('{'), NS('N'), TS('}'), NS('N')),
+				Rule::Chain(8, TS('g'), TS('('), NS('E'), TS(')'), TS('x'), TS('{'), NS('N'), TS('}')),
+				Rule::Chain(9, TS('g'), TS('('), NS('E'), TS(')'), TS('x'), TS('{'), NS('N'), TS('}'), NS('N')),
 
 				Rule::Chain(11, TS('?'), TS('('), NS('B'), TS(')'), TS('{'), NS('N'), TS('}'), TS('e'), TS('{'), NS('N'), TS('}')),
 				Rule::Chain(12, TS('?'), TS('('), NS('B'), TS(')'), TS('{'), NS('N'), TS('}'), TS('e'), TS('{'), NS('N'), TS('}'), NS('N')),
@@ -299,9 +299,11 @@ namespace GRB {
 				Rule::Chain(2, TS('='), NS('E'))
 			),
 			Rule(NS('F'), 606,
-				2,
+				4,
 				Rule::Chain(2, TS('t'), TS('i')),
-				Rule::Chain(4, TS('t'), TS('i'), TS(','), NS('F'))
+				Rule::Chain(4, TS('t'), TS('i'), TS(','), NS('F')),
+				Rule::Chain(3, TS('u'),TS('t'), TS('i')),
+				Rule::Chain(5, TS('u'),TS('t'), TS('i'), TS(','), NS('F'))
 			),
 			Rule(NS('W'), 607,
 			36,

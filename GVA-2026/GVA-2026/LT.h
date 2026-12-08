@@ -18,7 +18,7 @@
 #define LEX_OTHERWISE  'e'  
                            
 #define LEX_REPEAT     'g'  
-#define LEX_TIMES      't'
+#define LEX_TIMES      'x'
 #define LEX_CYCLE      'c'  
 #define LEX_UNTIL      'w'  
                             
