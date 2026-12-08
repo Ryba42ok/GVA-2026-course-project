@@ -234,9 +234,9 @@ namespace Log {
                 else if (e.iddatatype == IT::STR)
                 {
                     *log.stream << "строковой литерал ";
-                    for (int k = 0; k < e.value.vstr->len; k++)
+                    for (int k = 0; k < e.value.vstr.len; k++)
                     {
-                        *log.stream << e.value.vstr->str[k];
+                        *log.stream << e.value.vstr.str[k];
                     }
                 }
                 else if (e.iddatatype == IT::CH)

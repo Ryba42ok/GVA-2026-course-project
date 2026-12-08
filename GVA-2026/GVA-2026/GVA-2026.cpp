@@ -23,13 +23,18 @@ int _tmain(int argc, _TCHAR* argv[])
 
 	Log::LOG log = Log::INITLOG;
 	out::OUT out = out::INITOUT;
+	In::IN in;
+	in.text = nullptr;
+	int rc = 0;
 	try
 	{
 		Parm::PARM parm = Parm::getparm(argc, argv);
-		In::IN in = In::getin(parm.in);
+		log = Log::getlog(parm.log);     
+		Log::WriteLog(log);              
+		Log::WriteParm(log, parm);       
+		in = In::getin(parm.in);         
+	
 		out = out::initout(parm.out);
-		log = Log::getlog(parm.log);
-		
 		out::WriteOut(out, in.text);
 
 
@@ -38,14 +43,7 @@ int _tmain(int argc, _TCHAR* argv[])
 		IT::IdTable it = IT::Create(TI_MAXSIZE);
 
 		Lexer::LEX lex = Lexer::analyse(in, lt, it);
-
-		
-
-		MFST::Mfst mfst(lex, GRB::getGreibach());  // создаём автомат
-		
-		
-
-		
+		MFST::Mfst mfst(lex, GRB::getGreibach()); 
 
 		std::ofstream syntaxLog("../Debug/syntax.txt");
 		std::streambuf* oldCoutBuf = nullptr;
@@ -57,7 +55,7 @@ int _tmain(int argc, _TCHAR* argv[])
 		mfst.printrules();
 		if (oldCoutBuf) { std::cout.rdbuf(oldCoutBuf); syntaxLog.close(); }
 		if (!syntaxOk) {
-			const auto& d = mfst.diagnosis[0];
+			MFST::Mfst::MfstDiagnosis d = mfst.diagnosis[0];
 			int line = (d.lenta_position >= 0 && d.lenta_position < lex.lt.size)
 				? lex.lt.table[d.lenta_position].sn : -1;
 			int errid = (d.nrule >= 0 && d.nrule < mfst.greibach.size)
@@ -71,21 +69,25 @@ int _tmain(int argc, _TCHAR* argv[])
 		
 
 		if (!SemanticCheck(lex, log)) {
-			cout << "Ошибка семантического анализа\n";
-			return -1;
+			cout << "Ошибка семантического анализа, подробности в протоколе\n";
+			rc = -1;
 		}
-
-		PolNot::PolishNotationAll(lt, it);
-
-		Log::WriteLT(log, lt);
-		Log::WriteIT(log, it);
-		
-		Generation::generateAssembly(lex);
+		else {
+			PolNot::PolishNotationAll(lt, it);
+			Log::WriteLT(log, lt);
+			Log::WriteIT(log, it);
+			Generation::generateAssembly(lex);
+		}
 	}
 	catch (Error::ERROR e)
 	{
 		cout << e.id << " -> " << e.message << endl;
 		Log::WriteError(log, e);
-		Log::Close(log);
+		out::WriteError(out, e);
+		rc = -1;
 	}
+	Log::Close(log);
+	out::Close(out);
+	delete[] in.text;
+	return rc;
 }

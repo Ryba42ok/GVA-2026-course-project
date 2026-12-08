@@ -24,12 +24,18 @@ namespace In
         if (!ifs.is_open())
             throw ERROR_THROW(110);
 
-        int line = 0, col = 0;
+        int line = 1, col = 0;
         char ch;
         bool isStrLitBr = false;
 
         while (ifs.get(ch))
         {
+            auto put = [&](unsigned char c) {
+                if (in.size >= IN_MAX_LEN_TEXT - 1)  
+                    throw ERROR_THROW_IN(115, line, col);
+                in.text[in.size++] = c;
+            };
+
             unsigned char buf = (unsigned char)ch;
             int code = in.code[buf];
 
@@ -63,12 +69,12 @@ namespace In
 
                 if (buf == '$' && !isStrLitBr) {
                     while (ifs.get(ch) && ch != '\n');
-                    in.text[in.size++] = '|';          // строка-комментарий тоже считается строкой
+                    put('|');
                     line++; col = 0;
                     continue;
                 }
 
-                in.text[in.size++] = buf;
+                put(buf);
                 if (buf == IN_CODE_ENDL)
                 {
                     line++;
@@ -79,7 +85,7 @@ namespace In
             } break;
 
             default: {
-                in.text[in.size++] = (unsigned char)code;
+                put((unsigned char)code);
                 if (buf == IN_CODE_ENDL)  { 
                     line++; 
                     col = 0; 
@@ -90,7 +96,7 @@ namespace In
 
             }
         }
-        in.lines = line + 1;
+        in.lines = line;
         in.text[in.size] = '\0';
         ifs.close();
 

@@ -8,17 +8,15 @@ namespace Lexer
     struct LEX {
         LT::LexTable lt;
         IT::IdTable it;
-        LEX() :
-            lt(LT::Create(100)),
-            it(IT::Create(50))
-        {
-        }
+
+        LEX(const LT::LexTable& plt, const IT::IdTable& pit) : lt(plt), it(pit) {}
+
+        LEX() : lt(), it() {}
 
         LEX(int lt_size, int it_size) :
             lt(LT::Create(lt_size)),
             it(IT::Create(it_size))
-        {
-        }
+        {}
     };
-    LEX& analyse(In::IN& in, LT::LexTable& lt, IT::IdTable& it);
+    LEX analyse(In::IN& in, LT::LexTable& lt, IT::IdTable& it);
 }

@@ -26,20 +26,35 @@ namespace Generation {
 		int  idCount() { return L->it.size; }
 		IT::Entry& ent(int ti) { return L->it.table[ti]; }
 
-		bool isVar(const IT::Entry& e) { return e.idtype == IT::IDTYPE::V; }
-		bool isParam(const IT::Entry& e) { return e.idtype == IT::IDTYPE::P; }
-		bool isLit(const IT::Entry& e) { return e.idtype == IT::IDTYPE::L; }
-		bool isFunc(const IT::Entry& e) { return e.idtype == IT::IDTYPE::F; }
-		bool isStd(const IT::Entry& e) { return e.idtype == IT::IDTYPE::STDL; }
-		bool isField(const IT::Entry& e) { return e.idtype == IT::IDTYPE::FIELD; }
+		bool isVar(const IT::Entry& e) { 
+			return e.idtype == IT::IDTYPE::V; 
+		}
+		bool isParam(const IT::Entry& e) { 
+			return e.idtype == IT::IDTYPE::P; 
+		}
+		bool isLit(const IT::Entry& e) { 
+			return e.idtype == IT::IDTYPE::L; 
+		}
+		bool isFunc(const IT::Entry& e) {
+			return e.idtype == IT::IDTYPE::F; 
+		}
+		bool isStd(const IT::Entry& e) { 
+			return e.idtype == IT::IDTYPE::STDL; 
+		}
+		bool isField(const IT::Entry& e) { 
+			return e.idtype == IT::IDTYPE::FIELD; 
+		}
 
-		std::string idStr(const IT::Entry& e) { return std::string(e.id); }
+		std::string idStr(const IT::Entry& e) { 
+			return std::string(e.id); 
+		}
 		std::string fieldName(const IT::Entry& f) {
 			return std::string(f.id).substr(strlen(f.structType));
 		}
 		std::string asmName(int ti) {
 			const IT::Entry& e = ent(ti);
-			if (isParam(e)) return "p_" + idStr(e);
+			if (isParam(e)) 
+				return "p_" + idStr(e);
 			return "v_" + idStr(e);
 		}
 		// p.x -> v_p.m_x
@@ -69,11 +84,17 @@ namespace Generation {
 		long long   numVal(const IT::Entry& e) {
 			return dtype(e) == DT::UNS ? (long long)(unsigned int)e.value.vint : (long long)e.value.vint;
 		}
-		std::string strVal(const IT::Entry& e) { return std::string(e.value.vstr->str); }
+		std::string strVal(const IT::Entry& e) { 
+			return std::string(e.value.vstr.str); 
+		}
 		
 		
-		std::string asmFunc(int ti) { return "f_" + idStr(ent(ti)); }
-		std::string litName(int ti) { return "_lit" + std::to_string(ti); }
+		std::string asmFunc(int ti) { 
+			return "f_" + idStr(ent(ti)); 
+		}
+		std::string litName(int ti) { 
+			return "_lit" + std::to_string(ti); 
+		}
 
 		std::ostringstream code, ginit;
 		std::ostringstream* O = nullptr;
@@ -106,12 +127,18 @@ namespace Generation {
 
 		std::string stdTarget(const std::string& name, DT first) {
 			std::string sfx = first == DT::STR ? "Str" : first == DT::UNS ? "Uns" : first == DT::CH ? "Ch" : "Int";
-			if (name == "log")     return "rt_log" + sfx;
-			if (name == "logLine") return "rt_logLine" + sfx;
-			if (name == "max")     return "rt_max" + sfx;
-			if (name == "min")     return "rt_min" + sfx;
-			if (name == "swap")    return "rt_swap";
-			if (name == "tell")    return "rt_tell" + sfx;
+			if (name == "log")     
+				return "rt_log" + sfx;
+			if (name == "logLine") 
+				return "rt_logLine" + sfx;
+			if (name == "max")     
+				return "rt_max" + sfx;
+			if (name == "min")     
+				return "rt_min" + sfx;
+			if (name == "swap")    
+				return "rt_swap";
+			if (name == "tell")    
+				return "rt_tell" + sfx;
 			return "rt_" + name;
 		}
 
@@ -295,8 +322,10 @@ namespace Generation {
 		
 		int genFuncHeader(int i) {
 			int j = i + 1;
-			if (lx(j) == 'u') j++;
-			if (lx(j) == 't') j++;
+			if (lx(j) == 'u') 
+				j++;
+			if (lx(j) == 't') 
+				j++;
 			bool isMain = (lx(j) == 'b');
 			int fti = isMain ? -1 : tiIdx(j);
 			j++;                                              
@@ -358,8 +387,16 @@ namespace Generation {
 			if (isStd(f) && idStr(f) == "tell") {
 				int k = i + 2, ti;
 				std::string target;
-				if (isFieldAccess(k)) { target = fieldAsm(tiIdx(k), tiIdx(k + 2)); ti = tiIdx(k + 2); }
-				else { target = asmName(tiIdx(k));               ti = tiIdx(k); }
+				if (isFieldAccess(k)) 
+				{ 
+					target = fieldAsm(tiIdx(k), tiIdx(k + 2)); 
+					ti = tiIdx(k + 2); 
+				}
+				else 
+				{ 
+					target = asmName(tiIdx(k));
+					ti = tiIdx(k); 
+				}
 				emit("lea eax, " + target + "\npush eax");
 				emit("call " + stdTarget("tell", dtype(ent(ti))));
 			}
@@ -466,7 +503,9 @@ namespace Generation {
 			std::string cnt = "repcnt_" + s;
 			extraData.push_back(cnt + " dword 0");
 			DT d = genRPN(readRPN(i + 1, to));
-			emit("pop eax\nmov " + cnt + ", eax");
+			emit("pop eax");
+			emit("cmp eax, 0\njg rep_ok_" + s + "\ncall repcnt_err\nrep_ok_" + s + ":");  
+			emit("mov " + cnt + ", eax");
 			emit("rep_" + s + ":");
 			emit("cmp " + cnt + ", 0\n" + (d == DT::UNS ? "jbe" : "jle") + " endrep_" + s);
 			blocks.push_back({ 'R', id, "", "" });
@@ -569,6 +608,14 @@ namespace Generation {
 			"\tpush 1\n"
 			"\tcall ExitProcess\n"
 			"divzero_err ENDP\n\n";
+
+		const std::string repHandler =
+			"repcnt_err PROC\n"
+			"\tpush offset _repneg\n"
+			"\tcall rt_logLineStr\n"
+			"\tpush 1\n"
+			"\tcall ExitProcess\n"
+			"repcnt_err ENDP\n\n";
 		
 		std::ostringstream consts, datas;
 		std::ostringstream structDefs;
@@ -611,6 +658,7 @@ namespace Generation {
 		for (auto& d : extraData) datas << "\t" << d << "\n";
 
 		std::string body = code.str();
+		replaceMarker(body, "; @@GLOBAL_INIT@@", ginit.str());
 
 		std::ostringstream out;
 		out << ".586\n.model flat, stdcall\n";
@@ -623,10 +671,13 @@ namespace Generation {
 			for (int k = 0; k < r.params; k++) out << (k ? ", :DWORD" : " :DWORD");
 			out << "\n";
 		}
-		out << "\n.stack 4096\n\n" << structDefs.str() << ".const\n\t_empty byte 0\n\t_divzero byte \"Error: division by zero\", 0\n" << consts.str();
+		out << "\n.stack 4096\n\n" << structDefs.str()
+			<< ".const\n\t_empty byte 0\n\t_divzero byte \"Error: division by zero\", 0\n"
+			<< "\t_repneg byte \"Error: repeat count must be positive\", 0\n"
+			<< consts.str();
 
 		out << "\n.data\n" << datas.str();
-		out << "\n.code\n" << divHandler << body << "\nend\n";
+		out << "\n.code\n" << divHandler << repHandler << body << "\nend\n";
 
 		*stream << out.str();
 		stream->close();

@@ -38,6 +38,8 @@ s_struct ENDS
 .const
 	_empty byte 0
 	_divzero byte "Error: division by zero", 0
+	_repneg byte "Error: repeat count must be positive
+", 0
 	_lit17 byte "As above, so below", 0
 	_lit18 byte "Dismantled piece by piece, what's left will not decease", 0
 	_lit19 byte "As within, so without", 0
@@ -55,12 +57,16 @@ s_struct ENDS
 	_lit57 byte "max(10, 25) = ", 0
 	_lit58 byte "after swap: a = ", 0
 	_lit59 byte ", b = ", 0
-	_lit68 byte "Sum of squares 1..10: ", 0
-	_lit78 byte "Привет", 0
-	_lit83 byte "is equal", 0
-	_lit84 byte "not equal", 0
-	_lit94 byte 0
-	_lit96 byte 0
+	_lit69 byte "REDACTED", 0
+	_lit70 byte "Sum of squares 1..10: ", 0
+	_lit80 byte "Привет", 0
+	_lit85 byte "is equal", 0
+	_lit86 byte "not equal", 0
+	_lit98 byte 0
+	_lit100 byte 0
+	_lit101 byte 0
+	_lit102 byte "name", 0
+	_lit103 byte "asd", 0
 
 .data
 	v_funci dword 0
@@ -84,6 +90,7 @@ s_struct ENDS
 	v_char dword 0
 	v_bitOperation dword 0
 	v_mask dword 0
+	v_v dword 0
 	v_namea dword offset _empty
 	v_greeting dword offset _empty
 	repcnt_2 dword 0
@@ -95,6 +102,13 @@ divzero_err PROC
 	push 1
 	call ExitProcess
 divzero_err ENDP
+
+repcnt_err PROC
+	push offset _repneg
+	call rt_logLineStr
+	push 1
+	call ExitProcess
+repcnt_err ENDP
 
 	; ======== func ========
 	f_func PROC USES ebx, p_funca:DWORD
@@ -161,7 +175,10 @@ dz_ok_1:
 	call SetConsoleOutputCP
 	push 1251
 	call SetConsoleCP
-	; @@GLOBAL_INIT@@
+		push offset _lit29
+	pop eax
+	mov v_xyx, eax
+
 	call rt_date
 	push eax
 	pop eax
@@ -270,8 +287,17 @@ dz_ok_1:
 	push eax
 	pop eax
 	mov v_i, eax
-	push 10
+	push 5
+	push 8
+	pop ebx
 	pop eax
+	sub eax, ebx
+	push eax
+	pop eax
+	cmp eax, 0
+	jg rep_ok_2
+	call repcnt_err
+rep_ok_2:
 	mov repcnt_2, eax
 rep_2:
 	cmp repcnt_2, 0
@@ -306,10 +332,12 @@ pwe_3:
 	push eax
 	pop eax
 	mov v_i, eax
+	push offset _lit69
+	call rt_logLineStr
 	dec repcnt_2
 	jmp rep_2
 endrep_2:
-	push offset _lit68
+	push offset _lit70
 	call rt_logStr
 	push v_total
 	call rt_logLineUns
@@ -353,7 +381,7 @@ cycle_5:
 	pop eax
 	test eax, eax
 	jz endcycle_5
-	push offset _lit78
+	push offset _lit80
 	call rt_logStr
 	push v_j
 	push 1
@@ -381,11 +409,11 @@ endcycle_5:
 	pop eax
 	test eax, eax
 	jz else_6
-	push offset _lit83
+	push offset _lit85
 	call rt_logLineStr
 	jmp endif_6
 else_6:
-	push offset _lit84
+	push offset _lit86
 	call rt_logLineStr
 endif_6:
 	push 5
@@ -401,6 +429,9 @@ endif_6:
 	push 4294967295
 	pop eax
 	mov v_mask, eax
+	push 123
+	pop eax
+	mov v_v, eax
 	push v_mask
 	call rt_logLineUns
 	push 100
@@ -420,11 +451,11 @@ dz_ok_7:
 	idiv ebx
 	push eax
 	call rt_logLineInt
-	push offset _lit94
+	push offset _lit98
 	pop eax
 	mov v_namea, eax
-	push offset _lit96
-	push v_name
+	push offset _lit100
+	push offset _lit101
 	pop ebx
 	pop eax
 	push ebx
@@ -433,8 +464,13 @@ dz_ok_7:
 	push eax
 	pop eax
 	mov v_greeting, eax
-	push v_greeting
-	call rt_logLineStr
+	push offset _lit102
+	push offset _lit103
+	pop ebx
+	pop eax
+	imul eax, ebx
+	push eax
+	call rt_logLineInt
 	push 0
 	pop eax
 	ret

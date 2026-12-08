@@ -497,7 +497,7 @@ FST::FST typeStringLiteral((char*)"", 4,
 FST::FST typeSymbLiteral((char*)"", 4,
 	FST::NODE(1,
 		FST::RELATION('\'', 1)),
-	FST::NODE(447,
+	FST::NODE(223,
 		// ---- состояние 1: продолжение строки ----
 		FST::RELATION('\x09', 2),
 		FST::RELATION('\x20', 2), FST::RELATION('\x21', 2), FST::RELATION('\x22',2),  FST::RELATION('\x23', 2), FST::RELATION('\x24', 2), FST::RELATION('\x25', 2), FST::RELATION('\x26', 2), FST::RELATION('\x27', 2),
@@ -628,7 +628,7 @@ stFunc standartLib[] = {
 	{"tell", IT::VOID},
 	{"date", IT::STR},
 	{"time", IT::STR},
-	{"swap", IT::INT},
+	{"swap", IT::VOID},
 	{"max", IT::INT},
 	{"min", IT::INT}
 };
@@ -656,7 +656,7 @@ namespace Lexer {
 
 	using namespace std;
 
-	LEX& analyse(In::IN& in, LT::LexTable& lt, IT::IdTable& it) {
+	LEX analyse(In::IN& in, LT::LexTable& lt, IT::IdTable& it) {
 
 		for (int s = 0; s < STLIBSIZE; s++)
 		{
@@ -675,8 +675,8 @@ namespace Lexer {
 				}
 				else if (standartLib[s].datatype == IT::STR)
 				{
-					libEntry.value.vstr[0].len = 0;
-					libEntry.value.vstr[0].str[0] = TI_STR_DEFAULT;
+					libEntry.value.vstr.len = 0;
+					libEntry.value.vstr.str[0] = TI_STR_DEFAULT;
 				}
 				else if (standartLib[s].datatype == IT::VOID)
 				{
@@ -725,7 +725,7 @@ namespace Lexer {
 
 
 				if (check(buf, typeString)) {
-					if (LT::GetEntry(lt, lt.size-1).lexema == LEX_UNS)
+					if (lt.size > 0 && LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
 					{
 						throw ERROR_THROW(126);
 					}
@@ -736,11 +736,11 @@ namespace Lexer {
 					continue;
 				}
 				if (check(buf, typeSymbol)) {
-					if (LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
+					if (lt.size > 0 && LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
 					{
 						throw ERROR_THROW(126);
 					}
-					LT::Entry entr = { LEX_TYPE, line, col };
+					LT::Entry entr = { LEX_TYPE, line };
 					strcpy_s(lastTypeWord, buf);
 					LT::Add(lt, entr);
 					//i++;
@@ -748,91 +748,91 @@ namespace Lexer {
 				}
 	
 				if (check(buf, typeUns)) {
-					LT::Entry entr = { LEX_UNS, line, col };
+					LT::Entry entr = { LEX_UNS, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeInteger)) {
-					LT::Entry entr = { LEX_TYPE, line, col };
+					LT::Entry entr = { LEX_TYPE, line };
 					strcpy_s(lastTypeWord, buf);
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeStructure)) {
-					LT::Entry entr = { LEX_STRUCTURE, line, col };
+					LT::Entry entr = { LEX_STRUCTURE, line };
 					LT::Add(lt, entr);
 					continue;
 				}
 				if (check(buf, typeFunction)) {
-					LT::Entry entr = { LEX_FUNC, line, col };
+					LT::Entry entr = { LEX_FUNC, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeDeclare)) {
-					LT::Entry entr = { LEX_DECLARE, line, col };
+					LT::Entry entr = { LEX_DECLARE, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeRepeat)) {
-					LT::Entry entr = { LEX_REPEAT, line, col };
+					LT::Entry entr = { LEX_REPEAT, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeTimes)) {
-					LT::Entry entr = { LEX_TIMES, line, col };
+					LT::Entry entr = { LEX_TIMES, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeBack)) {
-					LT::Entry entr = { LEX_RETURN, line, col };
+					LT::Entry entr = { LEX_RETURN, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeCycle)) {
-					LT::Entry entr = { LEX_CYCLE, line, col };
+					LT::Entry entr = { LEX_CYCLE, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeIf)) {
-					LT::Entry entr = { LEX_IF, line, col };
+					LT::Entry entr = { LEX_IF, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeElse)) {
-					LT::Entry entr = { LEX_OTHERWISE, line, col };
+					LT::Entry entr = { LEX_OTHERWISE, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeAnd)) {
-					LT::Entry entr = { LEX_CAND, line, col };
+					LT::Entry entr = { LEX_CAND, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeOr)) {
-					LT::Entry entr = { LEX_COR, line, col };
+					LT::Entry entr = { LEX_COR, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeNot)) {
-					LT::Entry entr = { LEX_CNOT, line, col };
+					LT::Entry entr = { LEX_CNOT, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
 				}
 				if (check(buf, typeUntil)) {
-					LT::Entry entr = { LEX_UNTIL, line, col };
+					LT::Entry entr = { LEX_UNTIL, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
@@ -840,7 +840,7 @@ namespace Lexer {
 				
 				if (check(buf, typeBase)) {
 					strcpy_s(currentFunction, "\0");
-					LT::Entry entr = { LEX_BASE, line, col };
+					LT::Entry entr = { LEX_BASE, line };
 					LT::Add(lt, entr);
 					//i++;
 					continue;
@@ -967,7 +967,7 @@ namespace Lexer {
 								break;
 							}
 							case IT::STR: {
-								entr.value.vstr->str[0] = TI_STR_DEFAULT;
+								entr.value.vstr.str[0] = TI_STR_DEFAULT;
 								break;
 							}
 							case IT::UNSINT: {
@@ -1002,7 +1002,7 @@ namespace Lexer {
 								break;
 							}
 							case IT::STR: {
-								entr.value.vstr->str[0] = TI_STR_DEFAULT;
+								entr.value.vstr.str[0] = TI_STR_DEFAULT;
 								break;
 							}
 							case IT::UNSINT: {
@@ -1025,7 +1025,7 @@ namespace Lexer {
 								break;
 							}
 							case IT::STR: {
-								entr.value.vstr->str[0] = TI_STR_DEFAULT;
+								entr.value.vstr.str[0] = TI_STR_DEFAULT;
 								break;
 							}
 							case IT::UNSINT: {
@@ -1057,13 +1057,17 @@ namespace Lexer {
 				bool isOct = false;
 				bool hasUnsSuffix = false;
 				int dPos = 0;
-				char digits[64] = { 0 };
+				char digits[32] = { 0 };
 				int len = 0;
 
-				while (in.size > i && len < 31 &&
+				while (in.size > i &&
 					(('0' <= in.text[i] && in.text[i] <= '9') ||
 						in.text[i] == 'd' || in.text[i] == 'o' ||
 						in.text[i] == 'u')) {
+
+					if (len >= 31)                               // число не поместилось в буфер
+						throw ERROR_THROW_IN(206, line, col);
+
 					if (in.text[i] == 'o') {
 						isOct = true;
 						isDec = false;
@@ -1077,12 +1081,13 @@ namespace Lexer {
 						digits[len++] = in.text[i++];
 						break;
 					}
+
 					col++;
 					digits[len++] = in.text[i++];
 				}
 				digits[len] = '\0';
 
-				char numPart[64] = { 0 };
+				char numPart[32] = { 0 };
 				strcpy_s(numPart, digits);
 				int numLen = (strlen(numPart));
 				if (hasUnsSuffix && numLen > 0 && (numPart[numLen - 1] == 'u')) {
@@ -1104,17 +1109,24 @@ namespace Lexer {
 						while (numPart[k] != '\0')
 						{
 							result = result * 8 + (numPart[k] - '0');
+							if (result > 0xFFFFFFFFull)          // больше, чем вмещает даже uns integer
+								throw ERROR_THROW_IN(206, line, col);
 							k++;
 						}
-						IntLitEntry.value.vint = (result);
+						IntLitEntry.value.vint = result;
 					}
 					else if (isDec)
 					{
 						const char* decSrc = (dPos != 0) ? (numPart + 2) : numPart;
-						unsigned long long res = strtoull(decSrc, nullptr, 10);
-
+						unsigned long long res = 0;
+						for (int k = 0; decSrc[k] != '\0'; k++)
+						{
+							res = res * 10 + (decSrc[k] - '0');
+							if (res > 0xFFFFFFFFull)             // больше, чем вмещает даже uns integer
+								throw ERROR_THROW_IN(206, line, col);
+						}
 						IntLitEntry.Numsyst = IT::DEC;
-						IntLitEntry.value.vint = (res);
+						IntLitEntry.value.vint = res;
 					}
 
 					IT::Add(it, IntLitEntry);
@@ -1129,7 +1141,7 @@ namespace Lexer {
 					continue;
 				}
 				else
-					throw ERROR_THROW(126, line, col)
+					throw ERROR_THROW_IN(126, line, col);
 			}
 
 			if (in.text[i] == '\'') {
@@ -1163,16 +1175,16 @@ namespace Lexer {
 			}
 
 			if (in.text[i] == '\"') {
-				char stringLit[TI_STR_MAXSIZE + 1]; 
+				char stringLit[TI_STR_MAXSIZE + 3]; 
 				int len = 0;
 				stringLit[len++] = in.text[i++];    
 				col++;
 				bool closed = false;
 
 				while (i < in.size) {
-					if (in.text[i] == '\n') 
+					if (in.text[i] == '|') 
 						break;                       
-					if (len >= TI_STR_MAXSIZE)                           
+					if (len >= TI_STR_MAXSIZE + 2)
 						throw ERROR_THROW_IN(122, line, col);            
 					char c = in.text[i++];
 					stringLit[len++] = c;
@@ -1196,8 +1208,8 @@ namespace Lexer {
 
 					StrEntr.iddatatype = IT::STR;
 					StrEntr.idtype = IT::L;
-					StrEntr.value.vstr->len = len;
-					strcpy_s(StrEntr.value.vstr->str, stringLit);
+					StrEntr.value.vstr.len = len;
+					strcpy_s(StrEntr.value.vstr.str, stringLit);
 
 					IT::Add(it, StrEntr);
 					int idx = it.size - 1;
@@ -1262,14 +1274,14 @@ namespace Lexer {
 				continue;
 			}
 			if (check(code, typeLeftBrace)) {
-				LT::Entry entr = { LEX_LEFTBRACE, line, col };
+				LT::Entry entr = { LEX_LEFTBRACE, line };
 				LT::Add(lt, entr);
 				bracedepth++;
 				i++;
 				continue;
 			}
 			if (check(code, typeRightBrace)) {
-				LT::Entry entr = { LEX_BRACELET, line, col };
+				LT::Entry entr = { LEX_BRACELET, line };
 				LT::Add(lt, entr);
 				if (bracedepth > 0) bracedepth--;
 				if (bracedepth == 0) {
@@ -1281,19 +1293,19 @@ namespace Lexer {
 				continue;
 			}
 			if (check(code, typeLeftThesis)) {
-				LT::Entry entr = { LEX_LEFTHESIS, line, col };
+				LT::Entry entr = { LEX_LEFTHESIS, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeRightThesis)) {
-				LT::Entry entr = { LEX_RIGHTHESIS, line, col };
+				LT::Entry entr = { LEX_RIGHTHESIS, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typePlus)) {
-				LT::Entry entr = { LEX_PLUS, line, col };
+				LT::Entry entr = { LEX_PLUS, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
@@ -1301,91 +1313,91 @@ namespace Lexer {
 			if (check(code, typeMinus)) {
 				if (lt.table[lt.size - 1].lexema == LEX_MINUS)
 					throw ERROR_THROW_IN(116, line, col);
-				LT::Entry entr = { LEX_MINUS, line, col };
+				LT::Entry entr = { LEX_MINUS, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeMulti)) {
-				LT::Entry entr = { LEX_STAR, line, col };
+				LT::Entry entr = { LEX_STAR, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeDiv)) {
-				LT::Entry entr = { LEX_DIRSLASH, line, col };
+				LT::Entry entr = { LEX_DIRSLASH, line};
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeEquals)) {
-				LT::Entry entr = { LEX_EQUALS, line, col };
+				LT::Entry entr = { LEX_EQUALS, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeDegree)) {
-				LT::Entry entr = { LEX_DEGREE, line, col };
+				LT::Entry entr = { LEX_DEGREE, line };
 				LT::Add(lt, entr);
 				i++; i++;
 				continue;
 			}
 			if (check(code, typeMore)) {
-				LT::Entry entr = { LEX_MORE, line, col };
+				LT::Entry entr = { LEX_MORE, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeLess)) {
-				LT::Entry entr = { LEX_LESS, line, col };
+				LT::Entry entr = { LEX_LESS, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeCondEq)) {
-				LT::Entry entr = { LEX_CONDEQUAL, line, col };
+				LT::Entry entr = { LEX_CONDEQUAL, line };
 				LT::Add(lt, entr);
 				i++; i++;
 				continue;
 			}
 			if (check(code, typeCondNotEq)) {
-				LT::Entry entr = { LEX_NOTEQ, line, col };
+				LT::Entry entr = { LEX_NOTEQ, line };
 				LT::Add(lt, entr);
 				i++; i++;
 				continue;
 			}
 			if (check(code, typeMoreEq)) {
-				LT::Entry entr = { LEX_MOREOREQ, line, col };
+				LT::Entry entr = { LEX_MOREOREQ, line };
 				LT::Add(lt, entr);
 				i++; i++;
 				continue;
 			}
 			if (check(code, typeLessEq)) {
-				LT::Entry entr = { LEX_LESSOREQ, line, col };
+				LT::Entry entr = { LEX_LESSOREQ, line };
 				LT::Add(lt, entr);
 				i++; i++;
 				continue;
 			}
 			if (check(code, typeBitAnd)) {
-				LT::Entry entr = { LEX_AND, line, col };
+				LT::Entry entr = { LEX_AND, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeBitOr)) {
-				LT::Entry entr = { LEX_OR, line, col };
+				LT::Entry entr = { LEX_OR, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeBitXor)) {
-				LT::Entry entr = { LEX_XOR, line, col };
+				LT::Entry entr = { LEX_XOR, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
 			}
 			if (check(code, typeBitNot)) {
-				LT::Entry entr = { LEX_NOT, line, col };
+				LT::Entry entr = { LEX_NOT, line };
 				LT::Add(lt, entr);
 				i++;
 				continue;
@@ -1394,9 +1406,6 @@ namespace Lexer {
 			// сюда дошли символ не подошёл ни под одно правило
 			throw ERROR_THROW_IN(124, line, col);
 		}
-		Lexer::LEX result;
-		result.it = it;
-		result.lt = lt;
-		return result;
+		return Lexer::LEX(lt, it);
 	}
 }

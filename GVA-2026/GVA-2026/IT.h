@@ -27,9 +27,9 @@ namespace IT      // таблица идентификаторов
             unsigned char vchar;
             struct
             {
-                char len;                    // количество символов в string
-                char str[TI_STR_MAXSIZE - 1];  // символы string
-            } vstr[TI_STR_MAXSIZE];          // значение string
+                short len;                    // количество символов в string
+                char str[TI_STR_MAXSIZE + 3];  // символы string
+            } vstr;                             // значение string
         } value;                             // значение идентификатора
     };
 

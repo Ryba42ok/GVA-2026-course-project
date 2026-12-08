@@ -47,7 +47,7 @@ namespace MFST {
 	Mfst::Mfst() {
 		lenta = 0; lenta_size = lenta_position = 0;
 	}
-	Mfst::Mfst(Lexer::LEX plex, GRB::Greibach pgreibach) {
+	Mfst::Mfst(Lexer::LEX plex, GRB::Greibach pgreibach)  {
 		greibach = pgreibach;
 		lex = plex;
 		lenta = new short[lenta_size = lex.lt.size];
@@ -99,9 +99,14 @@ namespace MFST {
 				rc = reststate() ? TS_NOK : NS_NORULECHAIN;
 			}
 		}
-		else {
+		else if (st.top() == greibach.stbottomT) {   // лента и стек закончились вместе
 			rc = LENTA_END;
 			MFST_TRACE4("LENTA_END");
+		}
+		else {                                       // лента кончилась, а в стеке ещё есть символы
+			MFST_TRACE4("LENTA_END/STACK_NOT_EMPTY");
+			savediagnosis(NS_NORULECHAIN);
+			rc = reststate() ? NS_NORULECHAIN : NS_NORULE;   // NS_NORULE останавливает цикл в start()
 		}
 		return rc;
 	}
@@ -166,9 +171,11 @@ namespace MFST {
 		case MFST::Mfst::NS_NORULE:
 			MFST_TRACE4("------>NS_NORULE");
 			std::cout << "----------------------------------------------" << std::endl;
-			std::cout << getDiagnosis(0, buf) << std::endl;
-			std::cout << getDiagnosis(1, buf) << std::endl;
-			std::cout << getDiagnosis(2, buf) << std::endl;
+			for (short k = 0; k < MFST_DIAGN_NUMBER; k++) {
+				char* d = getDiagnosis(k, buf);
+				if (d != nullptr)
+					std::cout << d << std::endl;
+			}
 			break;
 		case NS_NORULECHAIN: MFST_TRACE4("------>NS_NORULENORULECHAIN"); break;
 		case NS_ERROR:       MFST_TRACE4("------>NS_ERROR"); break;

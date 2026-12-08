@@ -8,7 +8,7 @@ namespace IT      // таблица идентификаторов
     ) {
         if (size > TI_MAXSIZE)
         {
-            throw ERROR_THROW(3);
+            throw ERROR_THROW(201);
         }
 
         IdTable idtable;
@@ -23,9 +23,9 @@ namespace IT      // таблица идентификаторов
         IdTable& idtable,                    // экземпляр таблицы идентификаторов
         Entry entry                          // строка таблицы идентификаторов
     ) {
-        if (idtable.size + 1 > TI_MAXSIZE)
+        if (idtable.size + 1 > idtable.maxsize)
         {
-            throw ERROR_THROW(3);
+            throw ERROR_THROW(201);
         }
         idtable.table[idtable.size] = entry;
         idtable.size++;

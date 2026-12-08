@@ -23,7 +23,7 @@ namespace LT {
 	LexTable Create(int size) {
 		LexTable* tabl = new LexTable;
 		if (size > LT_MAXSIZE)
-			throw ERROR_THROW(114);
+			throw ERROR_THROW(200);
 
 		tabl->maxsize = size;
 		tabl->size = 0;
@@ -38,7 +38,7 @@ namespace LT {
 	) {
 		if (lextable.size + 1 > lextable.maxsize)
 		{
-			throw ERROR_THROW(114);
+			throw ERROR_THROW(200);
 		}
 
 		lextable.table[lextable.size] = entry;

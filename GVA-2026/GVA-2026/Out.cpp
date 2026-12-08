@@ -14,7 +14,7 @@ namespace out {
         if (!out.stream->is_open())
         {
             delete out.stream;
-            throw ERROR_THROW(112);
+            throw ERROR_THROW(113);
 
         }
 

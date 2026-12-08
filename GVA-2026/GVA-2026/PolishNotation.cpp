@@ -87,7 +87,8 @@ namespace PolNot {
 			{
 				st.push(cur);
 				bool callFlag = false;
-				if (!buf.empty() && buf.back().lexema == LEX_ID &&
+				if (prevLex == LEX_ID && !buf.empty() &&
+					buf.back().lexema == LEX_ID &&
 					buf.back().idxTI != TI_NULLIDX && buf.back().idxTI < it.size &&
 					(IT::GetEntry(it, buf.back().idxTI).idtype == IT::F ||
 						IT::GetEntry(it, buf.back().idxTI).idtype == IT::STDL))
