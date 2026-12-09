@@ -605,12 +605,19 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 					for (int q = i + 2; q < lt.size && d2 > 0; q++)
 					{
 						char l = lt.table[q].lexema;
-						if (l == LEX_LEFTHESIS) d2++;
-						else if (l == LEX_RIGHTHESIS) d2--;
-						else if (l == LEX_COMMA && d2 == 1) { if (hasS && hasBad) break; hasS = hasBad = false; }
+						if (l == LEX_LEFTHESIS) 
+							d2++;
+						else if (l == LEX_RIGHTHESIS) 
+							d2--;
+						else if (l == LEX_COMMA && d2 == 1) { 
+							if (hasS && hasBad) 
+								break; 
+							hasS = hasBad = false; }
 						else if ((l == LEX_ID || l == LEX_LITERAL) && lt.table[q].idxTI != TI_NULLIDX &&
-							it.table[lt.table[q].idxTI].iddatatype == IT::STR) hasS = true;
-						else if (l == LEX_MINUS || l == LEX_STAR || l == LEX_DIRSLASH || l == LEX_DEGREE) hasBad = true;
+							it.table[lt.table[q].idxTI].iddatatype == IT::STR) 
+							hasS = true;
+						else if (l == LEX_MINUS || l == LEX_STAR || l == LEX_DIRSLASH || l == LEX_DEGREE) 
+							hasBad = true;
 					}
 					if (hasS && hasBad)
 					{

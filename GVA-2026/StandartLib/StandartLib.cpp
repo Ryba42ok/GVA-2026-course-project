@@ -16,15 +16,33 @@ namespace {
 extern "C" {
 
 
-	const char* __stdcall rt_logInt(int v) { return heapStr(gva_std::log(v)); }
-	const char* __stdcall rt_logUns(unsigned int v) { return heapStr(gva_std::log(v)); }
-	const char* __stdcall rt_logStr(const char* s) { gva_std::log(std::string(safe(s))); return safe(s); }
-	const char* __stdcall rt_logCh(int v) { return heapStr(gva_std::log((char)v)); }
+	const char* __stdcall rt_logInt(int v) { 
+		return heapStr(gva_std::log(v)); 
+	}
+	const char* __stdcall rt_logUns(unsigned int v) {
+		return heapStr(gva_std::log(v)); 
+	}
+	const char* __stdcall rt_logStr(const char* s) {
+		gva_std::log(std::string(safe(s)));
+		return safe(s); 
+	}
+	const char* __stdcall rt_logCh(int v) { 
+		return heapStr(gva_std::log((char)v));
+	}
 
-	const char* __stdcall rt_logLineInt(int v) { return heapStr(gva_std::logLine(v)); }
-	const char* __stdcall rt_logLineUns(unsigned int v) { return heapStr(gva_std::logLine(v)); }
-	const char* __stdcall rt_logLineStr(const char* s) { gva_std::logLine(std::string(safe(s))); return safe(s); }
-	const char* __stdcall rt_logLineCh(int v) { return heapStr(gva_std::logLine((char)v)); }
+	const char* __stdcall rt_logLineInt(int v) { 
+		return heapStr(gva_std::logLine(v)); 
+	}
+	const char* __stdcall rt_logLineUns(unsigned int v) { 
+		return heapStr(gva_std::logLine(v)); 
+	}
+	const char* __stdcall rt_logLineStr(const char* s) { 
+		gva_std::logLine(std::string(safe(s))); 
+		return safe(s);
+	}
+	const char* __stdcall rt_logLineCh(int v) { 
+		return heapStr(gva_std::logLine((char)v));
+	}
 
 	void __stdcall rt_tellInt(int* p) {
 		std::string s; std::getline(std::cin, s);

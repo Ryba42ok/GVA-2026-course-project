@@ -17,51 +17,64 @@ namespace Generation {
 
 		Lexer::LEX* L = nullptr;
 
-		int  lexSize() { return L->lt.size; }
-		char lx(int i) { return (i >= 0 && i < lexSize()) ? L->lt.table[i].lexema : '\0'; }
-		int  tiIdx(int i) { return L->lt.table[i].idxTI; }
+		int  lexSize() { 
+			return L->lt.size;
+		}
+		char lx(int i) { 
+			return (i >= 0 && i < lexSize()) ? L->lt.table[i].lexema : '\0'; 
+		}
+		int  tiIdx(int i) { 
+			return L->lt.table[i].idxTI;
+		}
 
-		int  callArgs(int i) { return L->lt.table[i].idxTI; }
+		int  callArgs(int i) { 
+			return L->lt.table[i].idxTI;
+		}
 
-		int  idCount() { return L->it.size; }
-		IT::Entry& ent(int ti) { return L->it.table[ti]; }
+		int  idCount() { 
+			return L->it.size;
+		}
 
-		bool isVar(const IT::Entry& e) { 
+		IT::Entry& ent(int ti) {
+			return L->it.table[ti];
+		}
+
+		bool isVar(IT::Entry& e) { 
 			return e.idtype == IT::IDTYPE::V; 
 		}
-		bool isParam(const IT::Entry& e) { 
+		bool isParam( IT::Entry& e) { 
 			return e.idtype == IT::IDTYPE::P; 
 		}
-		bool isLit(const IT::Entry& e) { 
+		bool isLit( IT::Entry& e) { 
 			return e.idtype == IT::IDTYPE::L; 
 		}
-		bool isFunc(const IT::Entry& e) {
+		bool isFunc(IT::Entry& e) {
 			return e.idtype == IT::IDTYPE::F; 
 		}
-		bool isStd(const IT::Entry& e) { 
+		bool isStd(IT::Entry& e) { 
 			return e.idtype == IT::IDTYPE::STDL; 
 		}
-		bool isField(const IT::Entry& e) { 
+		bool isField(IT::Entry& e) { 
 			return e.idtype == IT::IDTYPE::FIELD; 
 		}
 
-		std::string idStr(const IT::Entry& e) { 
+		std::string idStr(IT::Entry& e) { 
 			return std::string(e.id); 
 		}
-		std::string fieldName(const IT::Entry& f) {
+		std::string fieldName(IT::Entry& f) {
 			return std::string(f.id).substr(strlen(f.structType) + 1);
 		}
 		std::string asmName(int ti) {
-			const IT::Entry& e = ent(ti);
+			IT::Entry& e = ent(ti);
 			if (isParam(e)) 
 				return "p_" + idStr(e);
 			return "v_" + idStr(e);
 		}
-		// p.x -> v_p.m_x
+		
 		std::string fieldAsm(int varTi, int fldTi) {
 			return asmName(varTi) + ".m_" + fieldName(ent(fldTi));
 		}
-		// на позиции k лежит  i . i
+		
 		bool isFieldAccess(int k) {
 			return lx(k) == 'i' && lx(k + 1) == LEX_DOT && lx(k + 2) == 'i';
 		}
@@ -81,7 +94,7 @@ namespace Generation {
 			}
 		}
 		
-		long long   numVal(const IT::Entry& e) {
+		long long numVal(const IT::Entry& e) {
 			return dtype(e) == DT::UNS ? (long long)(unsigned int)e.value.vint : (long long)e.value.vint;
 		}
 		std::string strVal(const IT::Entry& e) { 
@@ -100,7 +113,10 @@ namespace Generation {
 		std::ostringstream* O = nullptr;
 		std::vector<std::string> extraData;
 		int labelId = 0;
-		int nextId() { return ++labelId; }
+
+		int nextId() { 
+			return ++labelId; 
+		}
 
 		void emit(const std::string& s) {
 			std::istringstream in(s);
@@ -111,7 +127,7 @@ namespace Generation {
 			}
 		}
 
-		// ---------- рантайм ----------
+		// стандартные функции
 		struct RtFunc { const char* name; int params; };
 		const RtFunc RT[] = {
 			{"rt_logInt", 1}, {"rt_logUns", 1}, {"rt_logStr", 1},
@@ -142,12 +158,17 @@ namespace Generation {
 			return "rt_" + name;
 		}
 
-		struct Tok { char lex; int ti; int n; };
+		struct Tok { 
+			char lex;
+			int ti; 
+			int n; 
+		};
 
 		std::vector<Tok> readRPN(int a, int b) {
 			std::vector<Tok> v;
 			for (int k = a; k < b; k++) {
-				if (lx(k) == LEX_EMPTY) continue;
+				if (lx(k) == LEX_EMPTY) 
+					continue;
 				if (isFieldAccess(k) && k + 2 < b) {
 					v.push_back({ LEX_DOT, tiIdx(k), tiIdx(k + 2) });
 					k += 2;
@@ -160,12 +181,18 @@ namespace Generation {
 
 		const char* setcc(char op, bool uns) {
 			switch (op) {
-			case '>': return uns ? "seta" : "setg";
-			case '<': return uns ? "setb" : "setl";
-			case '#': return uns ? "setae" : "setge";   
-			case 'm': return uns ? "setbe" : "setle";   
-			case 'q': return "sete";                    
-			case '!': return "setne";                   
+			case '>': 
+				return uns ? "seta" : "setg";
+			case '<': 
+				return uns ? "setb" : "setl";
+			case '#': 
+				return uns ? "setae" : "setge";   
+			case 'm': 
+				return uns ? "setbe" : "setle";   
+			case 'q': 
+				return "sete";                    
+			case '!': 
+				return "setne";                   
 			}
 			return nullptr;
 		}
@@ -181,32 +208,40 @@ namespace Generation {
 				case LEX_LITERAL: {
 					const IT::Entry& e = ent(t.ti);
 					DT d = dtype(e);
-					if (d == DT::STR) emit("push offset " + litName(t.ti));
-					else emit("push " + std::to_string(numVal(e)));
+					if (d == DT::STR) 
+						emit("push offset " + litName(t.ti));
+					else 
+						emit("push " + std::to_string(numVal(e)));
 					ts.push_back(d);
 					break;
 				}
 				case LEX_ID: {
-					const IT::Entry& e = ent(t.ti);
-					if (isFunc(e) || isStd(e)) { fs.push_back({ t.ti, ts.size() }); break; }
+					IT::Entry& e = ent(t.ti);
+					if (isFunc(e) || isStd(e)) 
+					{ 
+						fs.push_back({ t.ti, ts.size() }); 
+						break; 
+					}
 					emit("push " + asmName(t.ti));
 					ts.push_back(dtype(e));
 					break;
 				}
 				case '@': {
-					if (fs.empty()) break;
+					if (fs.empty())
+						break;
 					int fti = fs.back().first;
 					size_t base = fs.back().second;
 					fs.pop_back();
 					int n = (ts.size() > base) ? (int)(ts.size() - base) : 0;
-					const IT::Entry& f = ent(fti);
+					IT::Entry& f = ent(fti);
 					DT resType = dtype(f);
 					bool isVoid = (f.iddatatype == IT::IDDATATYPE::VOID);
 					if (isStd(f)) {
 						DT first = n > 0 ? ts[ts.size() - n] : DT::INT;
 						std::string nm = idStr(f);
 						emit("call " + stdTarget(nm, first));
-						if ((nm == "max" || nm == "min") && n > 0) resType = first;
+						if ((nm == "max" || nm == "min") && n > 0)
+							resType = first;
 					}
 					else 
 						emit("call " + asmFunc(fti));     
@@ -223,19 +258,29 @@ namespace Generation {
 					break;
 				}
 				case LEX_UNARMIN:
-					if (!ts.empty()) { emit("pop eax\nneg eax\npush eax"); ts.back() = DT::INT; }
+					if (!ts.empty()) { 
+						emit("pop eax\nneg eax\npush eax"); 
+						ts.back() = DT::INT; 
+					}
 					break;
 				case '~':
-					if (!ts.empty()) emit("pop eax\nnot eax\npush eax");
+					if (!ts.empty()) 
+						emit("pop eax\nnot eax\npush eax");
 					break;
 				case 'y':
-					if (!ts.empty()) { emit("pop eax\ntest eax, eax\nsetz al\nmovzx eax, al\npush eax"); ts.back() = DT::INT; }
+					if (!ts.empty()) {
+						emit("pop eax\ntest eax, eax\nsetz al\nmovzx eax, al\npush eax"); 
+						ts.back() = DT::INT; 
+					}
 					break;
 				default: {
-					if (!t.lex || !strchr("+-*/pjk&o^><#mq!", t.lex)) break;
+					if (!t.lex || !strchr("+-*/pjk&o^><#mq!", t.lex)) 
+						break;
 					if (ts.size() < 2) break;
-					DT b = ts.back(); ts.pop_back();
-					DT a = ts.back(); ts.pop_back();
+					DT b = ts.back(); 
+					ts.pop_back();
+					DT a = ts.back();
+					ts.pop_back();
 					bool uns = (a == DT::UNS || b == DT::UNS);
 					DT res = uns ? DT::UNS : DT::INT;
 					emit("pop ebx\npop eax");            
@@ -249,47 +294,67 @@ namespace Generation {
 						emit(std::string(cc) + " al\nmovzx eax, al\npush eax");
 						res = DT::INT;
 					}
-					else switch (t.lex) {
-					case '+':
-						if (a == DT::STR || b == DT::STR) {
-							emit("push ebx\npush eax\ncall rt_concat\npush eax");
-							res = DT::STR;
+					else 
+						switch (t.lex) {
+						case '+':
+							if (a == DT::STR || b == DT::STR) {
+								emit("push ebx\npush eax\ncall rt_concat\npush eax");
+								res = DT::STR;
+							}
+							else 
+								emit("add eax, ebx\npush eax");
+							break;
+						case '-': 
+							emit("sub eax, ebx\npush eax"); 
+							break;
+						case '*': 
+							emit("imul eax, ebx\npush eax"); 
+							break;
+						case '/': {
+							std::string s = std::to_string(nextId());
+							emit("test ebx, ebx\njnz dz_ok_" + s + "\ncall divzero_err\ndz_ok_" + s + ":");
+							if (uns)
+								emit("xor edx, edx\ndiv ebx\npush eax");
+							else    
+								emit("cdq\nidiv ebx\npush eax");
+							break;
 						}
-						else emit("add eax, ebx\npush eax");
-						break;
-					case '-': emit("sub eax, ebx\npush eax"); break;
-					case '*': emit("imul eax, ebx\npush eax"); break;
-					case '/': {
-						std::string s = std::to_string(nextId());
-						emit("test ebx, ebx\njnz dz_ok_" + s + "\ncall divzero_err\ndz_ok_" + s + ":");
-						if (uns) emit("xor edx, edx\ndiv ebx\npush eax");
-						else     emit("cdq\nidiv ebx\npush eax");
+						case 'p': {                              
+							int id = nextId();
+							std::string s = std::to_string(id);
+							emit("mov ecx, ebx\nmov ebx, eax\nmov eax, 1");
+							emit("pw_" + s + ":");
+							emit(std::string("cmp ecx, 0\n") + (b == DT::UNS ? "jbe" : "jle") + " pwe_" + s);
+							emit("imul eax, ebx\ndec ecx\njmp pw_" + s);
+							emit("pwe_" + s + ":");
+							emit("push eax");
+							break;
+						}
+						case '&':
+							emit("and eax, ebx\npush eax");
+							break;
+
+						case 'o':
+							emit("or eax, ebx\npush eax"); 
+							break;
+
+						case '^':
+							emit("xor eax, ebx\npush eax");
+							break;
+
+						case 'j':
+							emit("test eax, eax\nsetnz al\ntest ebx, ebx\nsetnz bl\nand al, bl\nmovzx eax, al\npush eax");
+							res = DT::INT;
+							break;
+
+						case 'k':
+							emit("test eax, eax\nsetnz al\ntest ebx, ebx\nsetnz bl\nor al, bl\nmovzx eax, al\npush eax");
+							res = DT::INT; 
+							break;
+						}
+						ts.push_back(res);
 						break;
 					}
-					case 'p': {                              
-						int id = nextId();
-						std::string s = std::to_string(id);
-						emit("mov ecx, ebx\nmov ebx, eax\nmov eax, 1");
-						emit("pw_" + s + ":");
-						emit(std::string("cmp ecx, 0\n") + (b == DT::UNS ? "jbe" : "jle") + " pwe_" + s);
-						emit("imul eax, ebx\ndec ecx\njmp pw_" + s);
-						emit("pwe_" + s + ":");
-						emit("push eax");
-						break;
-					}
-					case '&': emit("and eax, ebx\npush eax"); break;
-					case 'o': emit("or eax, ebx\npush eax"); break;
-					case '^': emit("xor eax, ebx\npush eax"); break;
-					case 'j':
-						emit("test eax, eax\nsetnz al\ntest ebx, ebx\nsetnz bl\nand al, bl\nmovzx eax, al\npush eax");
-						res = DT::INT; break;
-					case 'k':
-						emit("test eax, eax\nsetnz al\ntest ebx, ebx\nsetnz bl\nor al, bl\nmovzx eax, al\npush eax");
-						res = DT::INT; break;
-					}
-					ts.push_back(res);
-					break;
-				}
 				}
 			}
 			return ts.empty() ? DT::INT : ts.back();
@@ -315,12 +380,14 @@ namespace Generation {
 
 		int findChar(int from, char c) {
 			int k = from;
-			while (k < lexSize() && lx(k) != c) k++;
+			while (k < lexSize() && lx(k) != c) 
+				k++;
 			return k;
 		}
 
 		
 		int genFuncHeader(int i) {
+			lastWasReturn = false;
 			int j = i + 1;
 			if (lx(j) == 'u') 
 				j++;
@@ -383,7 +450,7 @@ namespace Generation {
 
 		int genCallStmt(int i) {
 			int end = findChar(i, ';');
-			const IT::Entry& f = ent(tiIdx(i));
+			IT::Entry& f = ent(tiIdx(i));
 			if (isStd(f) && idStr(f) == "tell") {
 				int k = i + 2, ti;
 				std::string target;
@@ -412,7 +479,7 @@ namespace Generation {
 				emit("call rt_swap");
 			}
 			else {
-				const IT::Entry& callee = ent(tiIdx(i));
+				IT::Entry& callee = ent(tiIdx(i));
 				genRPN(readRPN(i, end));
 				if (callee.iddatatype != IT::IDDATATYPE::VOID)
 					emit("pop eax");
@@ -422,8 +489,12 @@ namespace Generation {
 
 		int genReturn(int i) {
 			int end = findChar(i, ';');
-			if (end == i + 1) emit("xor eax, eax");
-			else { genRPN(readRPN(i + 1, end)); emit("pop eax"); }
+			if (end == i + 1)
+				emit("xor eax, eax");
+			else { 
+				genRPN(readRPN(i + 1, end)); 
+				emit("pop eax"); 
+			}
 			emit("ret");
 			lastWasReturn = true;
 			return end;
@@ -458,15 +529,21 @@ namespace Generation {
 			std::string s = std::to_string(id);
 			int c1 = -1, c2 = -1, depth = 0;
 			for (int k = i + 2; k < close; k++) {
-				if (lx(k) == '(') depth++;
-				else if (lx(k) == ')') depth--;
+				if (lx(k) == '(') 
+					depth++;
+				else if (lx(k) == ')') 
+					depth--;
 				else if (lx(k) == ',' && depth == 0) {
-					if (c1 < 0) c1 = k; else if (c2 < 0) c2 = k;
+					if (c1 < 0) 
+						c1 = k; 
+					else if (c2 < 0) 
+						c2 = k;
 				}
 			}
 
 			auto assignPart = [&](int a, int bnd) {
-				while (a < bnd && lx(a) == LEX_EMPTY) a++;
+				while (a < bnd && lx(a) == LEX_EMPTY)
+					a++;
 				int eq = -1;
 				for (int k = a; k < bnd; k++)
 					if (lx(k) == '=') { 
@@ -554,7 +631,8 @@ namespace Generation {
 
 		void replaceMarker(std::string& text, const std::string& marker, const std::string& with) {
 			size_t p = text.find(marker);
-			if (p != std::string::npos) text.replace(p, marker.size(), with);
+			if (p != std::string::npos) 
+				text.replace(p, marker.size(), with);
 		}
 
 	} 
@@ -619,18 +697,18 @@ namespace Generation {
 		std::ostringstream consts, datas;
 		std::ostringstream structDefs;
 		for (int ti = 0; ti < idCount(); ti++) {
-			const IT::Entry& s = ent(ti);
+			IT::Entry& s = ent(ti);
 			if (s.idtype != IT::IDTYPE::S) continue;
 			structDefs << "s_" << idStr(s) << " STRUCT\n";
 			for (int fi = 0; fi < idCount(); fi++) {
-				const IT::Entry& f = ent(fi);
+				IT::Entry& f = ent(fi);
 				if (isField(f) && strcmp(f.structType, s.id) == 0)
 					structDefs << "\tm_" << fieldName(f) << " dword ?\n";
 			}
 			structDefs << "s_" << idStr(s) << " ENDS\n\n";
 		}
 		for (int ti = 0; ti < idCount(); ti++) {
-			const IT::Entry& e = ent(ti);
+			IT::Entry& e = ent(ti);
 			if (isLit(e) && dtype(e) == DT::STR) {
 				std::string v = strVal(e);
 				if (v.size() < 2 || v.front() != '"' || v.back() != '"') v = "\"" + v + "\"";
@@ -641,7 +719,7 @@ namespace Generation {
 				if (e.iddatatype == IT::IDDATATYPE::STRUCT) {
 					std::string init;
 					for (int fi = 0; fi < idCount(); fi++) {
-						const IT::Entry& f = ent(fi);
+						IT::Entry& f = ent(fi);
 						if (!isField(f) || strcmp(f.structType, e.structType) != 0) continue;
 						if (!init.empty()) init += ", ";
 						init += (dtype(f) == DT::STR) ? "offset _empty" : "0";
