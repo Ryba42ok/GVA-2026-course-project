@@ -1,188 +1,172 @@
-$ GVA-2026: демонстрация всех возможностей языка (типы, литералы, операции, конструкции, библиотека)
-
-$ ---- пользовательский тип structure (поля всех базовых типов)
+$ ---------- структура ----------
 structure student {
   declare string name;
+  declare integer age;
   declare uns integer score;
   declare symbol grade;
-  declare integer age;
 }
 
-$ ---- глобальные переменные всех типов
-declare integer gCount = 0;
-declare uns integer gLimit = 100u;
-declare string gTitle = "GVA-2026";
-declare symbol gMark = '*';
-declare integer gEmpty;
+$ ---------- глобальные переменные ----------
+declare integer gcounter = 0;
+declare string gtitle = "GVA-2026";
+declare uns integer glimit = 100u;
+declare symbol gmark = '*';
 
-$ ---- функция integer с двумя параметрами
 function integer sum(integer a, integer b)
 {
-  back a + b;
+  declare integer r = a + b;
+  back r;
 }
 
-$ ---- функция uns integer с параметром uns integer
-function uns integer twice(uns integer v)
+function uns integer square(integer v)
 {
-  back v * 2u;
+  declare uns integer u = 0u;
+  u = 0d0u;
+  repeat v times {
+    u = u + 1u;
+  }
+  back u * u;
 }
 
-$ ---- функция string: конкатенация строк
-function string greet(string who)
+function string hello(string who)
 {
   declare string s = "Привет, " + who + "!";
   back s;
 }
 
-$ ---- функция symbol: условие if / otherwise
 function symbol mark(integer points)
 {
-  declare symbol c = 'C';
+  declare symbol c = 'F';
   if (points >= 90) {
     c = 'A';
   }
   otherwise {
-    if (points >= 75) {
-      c = 'B';
-    }
+    c = 'B';
   }
   back c;
 }
 
-$ ---- главная функция
 function integer base()
 {
-  $ --- литералы: десятичный, 0d, восьмеричный 0o, беззнаковые u, символ, строка
+  logLine("=== Контрольный пример GVA-2026 ===");
+  logLine(gtitle);
+
+  $ --- литералы ---
   declare integer dec = 255;
   declare integer dlit = 0d100;
   declare integer oct = 0o17;
-  declare uns integer u1 = 4294967295u;
-  declare uns integer u2 = 0o777u;
-  declare uns integer u3 = 0d0u;
+  declare uns integer ulit = 4000000000u;
+  declare uns integer uoct = 0o777u;
   declare integer neg = -42;
-  declare symbol ch = 'g';
-  declare string str = "строка";
   declare string empty = "";
-
-  logLine("=== Литералы ===");
-  log("255 = "); logLine(dec);
+  declare symbol ch = 'g';
+  log("dec = ");   logLine(dec);
   log("0d100 = "); logLine(dlit);
-  log("0o17 = "); logLine(oct);
-  log("4294967295u = "); logLine(u1);
-  log("0o777u = "); logLine(u2);
-  log("0d0u = "); logLine(u3);
-  log("-42 = "); logLine(neg);
-  log("'g' = "); logLine(ch);
-  log("str = "); logLine(str);
-  log("empty = ["); log(empty); logLine("]");
-  log("gEmpty (по умолчанию) = "); logLine(gEmpty);
+  log("0o17 = ");  logLine(oct);
+  log("uns = ");   logLine(ulit);
+  log("0o777u = "); logLine(uoct);
+  log("neg = ");   logLine(neg);
+  log("symbol = "); logLine(ch);
+  logLine(empty);
 
-  $ --- арифметические операции
+  $ --- арифметика и битовые операции ---
   declare integer a = 17;
   declare integer b = 5;
-  declare integer r = 0;
-  logLine("=== Арифметика (a = 17, b = 5) ===");
-  r = a + b;   log("a + b = ");  logLine(r);
-  r = a - b;   log("a - b = ");  logLine(r);
-  r = a * b;   log("a * b = ");  logLine(r);
-  r = a / b;   log("a / b = ");  logLine(r);
-  r = b ^^ 3;  log("b ^^ 3 = "); logLine(r);
-  r = -a + b;  log("-a + b = "); logLine(r);
-  r = (a + b) * 2 - a / (b - 2);
-  log("(a + b) * 2 - a / (b - 2) = "); logLine(r);
+  log("a + b = ");  logLine(a + b);
+  log("a - b = ");  logLine(a - b);
+  log("a * b = ");  logLine(a * b);
+  log("a / b = ");  logLine(a / b);
+  log("2 ^^ 10 = "); logLine(2 ^^ 10);
+  log("a & b = ");  logLine(a & b);
+  log("a or b = "); logLine(a \ b);
+  log("a xor b = "); logLine(a ^ b);
+  log("~a = ");     logLine(~a);
+  log("-(a+b)*2 = "); logLine(-(a + b) * 2);
+  log("приоритеты: "); logLine(2 + 3 * 4 - (10 - 4) / 2);
 
-  $ --- битовые операции
-  logLine("=== Битовые операции ===");
-  r = 12 & 10;  log("12 & 10 = "); logLine(r);
-  r = 12 \ 10;  log("12 \ 10 = "); logLine(r);
-  r = 12 ^ 10;  log("12 ^ 10 = "); logLine(r);
-  r = ~0;       log("~0 = ");      logLine(r);
-
-  $ --- uns integer
-  declare uns integer x = 7u;
-  declare uns integer y = 3u;
-  declare uns integer z = 0u;
-  logLine("=== uns integer ===");
-  z = x * y + gLimit;  log("7u * 3u + 100u = "); logLine(z);
-  z = twice(x);        log("twice(7u) = ");      logLine(z);
-
-  $ --- строки и символы
-  logLine("=== Строки и символы ===");
-  declare string hello = greet(gTitle);
-  logLine(hello);
-  declare string full = str + ", " + "конкатенация";
+  $ --- строки ---
+  declare string first = "Hello";
+  declare string full = first + ", " + "World";
   logLine(full);
-  log("gMark = "); logLine(gMark);
+  logLine(hello("GVA"));
 
-  $ --- структура: запись и чтение полей
-  logLine("=== Структура ===");
+  $ --- структура ---
   declare student st;
-  st.name = "Иван";
-  st.score = 95u;
-  st.age = 19;
+  st.name = "Vova";
+  st.age = 20;
+  st.score = square(9);
   st.grade = mark(95);
-  log("name = ");  logLine(st.name);
+  log("student: "); logLine(st.name);
+  log("age + 1 = "); logLine(st.age + 1);
   log("score = "); logLine(st.score);
-  log("age = ");   logLine(st.age);
   log("grade = "); logLine(st.grade);
 
-  $ --- сравнения и логические операции в if / otherwise
-  logLine("=== Условия ===");
-  if (a > b) { logLine("a > b"); }
-  if (a >= 17) { logLine("a >= 17"); }
-  if (b < a) { logLine("b < a"); }
-  if (b <= 5) { logLine("b <= 5"); }
-  if (a == 17 and b != 0) { logLine("a == 17 and b != 0"); }
-  if (a < 0 or b == 5) { logLine("a < 0 or b == 5"); }
-  if (not (a < b)) { logLine("not (a < b)"); }
-  if (str == "строка") { logLine("строки равны"); }
-  if (ch == 'g') { logLine("символ g"); }
-  if (st.age > 18) {
-    logLine("совершеннолетний");
+  $ --- функции и рекурсия ---
+  log("sum(3, 4) = ");  logLine(sum(3, 4));
+
+  $ --- условия ---
+  if (a > b) {
+    logLine("a > b");
+  }
+  if (a < b) {
+    logLine("a < b");
   }
   otherwise {
-    logLine("несовершеннолетний");
+    logLine("a >= b");
+  }
+  if (a == 17 and b != 0) {
+    logLine("a == 17 and b != 0");
+  }
+  if (a <= 0 or b >= 5) {
+    logLine("a <= 0 or b >= 5");
+  }
+  if (not a == b) {
+    logLine("not a == b");
+  }
+  if ('a' < 'b') {
+    logLine("'a' < 'b'");
   }
 
-  $ --- цикл cycle (аналог for)
-  logLine("=== Циклы ===");
+  $ --- циклы ---
   declare integer i = 0;
-  cycle (i = 1, i <= 5, i = i + 1) {
-    gCount = gCount + i;
+  declare integer total = 0;
+  cycle (i = 1, i <= 10, i = i + 1) {
+    total = total + i;
   }
-  log("cycle: сумма 1..5 = "); logLine(gCount);
+  log("cycle: 1+..+10 = "); logLine(total);
 
-  $ --- цикл until (выполняется, пока условие истинно)
-  declare integer k = 1;
-  until (k < 100) {
-    k = k * 2;
+  declare integer k = 0;
+  until (k < 5) {
+    k = k + 1;
+    gcounter = gcounter + k;
   }
-  log("until: k = "); logLine(k);
+  log("until: gcounter = "); logLine(gcounter);
 
-  $ --- цикл repeat: число повторений литералом и выражением
-  repeat 3 times {
-    log(gMark);
+  declare uns integer cnt = 0u;
+  repeat 4 times {
+    cnt = cnt + 2u;
+  }
+  log("repeat: cnt = "); logLine(cnt);
+  repeat (1 + 2) times {
+    log(gmark);
   }
   logLine("");
-  declare integer n = 2;
-  repeat (n + 1) times {
-    log("#");
-  }
-  logLine("");
 
-  $ --- стандартная библиотека
-  logLine("=== Стандартная библиотека ===");
-  log("sum(2, 3) = "); logLine(sum(2, 3));
+  $ --- стандартная библиотека ---
   log("max(a, b) = "); logLine(max(a, b));
   log("min(a, b) = "); logLine(min(a, b));
-  swap(a, b);
-  log("swap(a, b): a = "); log(a); log(", b = "); logLine(b);
-  declare integer userVal;
-  logLine("Введите целое число:");
-  tell(userVal);
-  log("Удвоенное значение: "); logLine(userVal * 2);
-  declare string today = date();
-  declare string now = time();
-  logLine("Дата: " + today + " Время: " + now);
+  declare uns integer x = 10u;
+  declare uns integer y = glimit;
+  swap(x, y);
+  log("swap: x = "); log(x); log(", y = "); logLine(y);
+  log("date: "); logLine(date());
+  log("time: "); logLine(time());
+
+  $ --- ввод ---
+  declare integer userNum = 0;
+  log("Введите число: ");
+  tell(userNum);
+  log("userNum * 2 = "); logLine(userNum * 2);
+
   back 0;
 }
