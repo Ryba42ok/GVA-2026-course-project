@@ -1,0 +1,5 @@
+$ 208: неверный формат числа (цифра 9 в восьмеричном)
+function integer base() {
+  declare integer o = 0o19;
+  back 0;
+}

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:22
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\3_syntax\607_bad_args.txt
+Output file:  E:\study\curs_project\SE\tests\_results\607_bad_args.out
+protocol file: E:\study\curs_project\SE\tests\_results\607_bad_args.log
+
+!!! ERROR !!!
+ERROR CODE: 607
+MESSAGE:  Ошибка в аргументах вызова функции
+STRING: 4, POSITION: 0
+

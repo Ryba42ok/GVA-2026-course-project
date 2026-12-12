@@ -1,0 +1,5 @@
+|function integer base() {| declare integer n = 1;| n.x = 2;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 216
+MESSAGE:  Оператор '.' применён не к переменной-структуре
+STRING: 4, POSITION: 4
+

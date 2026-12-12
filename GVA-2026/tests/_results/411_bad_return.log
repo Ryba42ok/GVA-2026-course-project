@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:56
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\411_bad_return.txt
+Output file:  _results\411_bad_return.out
+protocol file: _results\411_bad_return.log
+
+!!! ERROR !!!
+ERROR CODE: 411
+MESSAGE:  Несовпадение типа при возврате
+STRING: 3, POSITION: 0
+

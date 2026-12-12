@@ -1,0 +1,8 @@
+structure s {
+  declare integer a;
+  declare integer a;
+}
+function integer base() {
+  back 0;
+}
+$ 431: повторное поле структуры (строка 3)

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\209_bad_char_in_string.txt
+Output file:  E:\study\curs_project\SE\tests\_results\209_bad_char_in_string.out
+protocol file: E:\study\curs_project\SE\tests\_results\209_bad_char_in_string.log
+
+!!! ERROR !!!
+ERROR CODE: 209
+MESSAGE:  Недопустимый символ в строковом литерале
+STRING: 3, POSITION: 25
+

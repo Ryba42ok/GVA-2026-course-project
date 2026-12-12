@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:22
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\3_syntax\602_bad_expression.txt
+Output file:  E:\study\curs_project\SE\tests\_results\602_bad_expression.out
+protocol file: E:\study\curs_project\SE\tests\_results\602_bad_expression.log
+
+!!! ERROR !!!
+ERROR CODE: 602
+MESSAGE:  Ошибка в выражении
+STRING: 3, POSITION: 0
+

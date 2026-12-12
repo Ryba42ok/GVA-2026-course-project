@@ -1,0 +1,5 @@
+|structure point {| declare integer x;| declare integer y;|}|function integer base() {| declare point p;| declare integer v = p.z;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 217
+MESSAGE:  Поле не найдено в структуре
+STRING: 8, POSITION: 23
+

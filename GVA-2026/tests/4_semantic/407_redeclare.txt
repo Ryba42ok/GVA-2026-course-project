@@ -1,0 +1,6 @@
+$ 407: повторное объявление в одной области
+function integer base() {
+  declare integer a = 0;
+  declare integer a = 2;
+  back 0;
+}

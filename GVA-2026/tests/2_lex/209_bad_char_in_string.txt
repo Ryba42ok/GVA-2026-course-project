@@ -1,0 +1,5 @@
+$ 209: недопустимый символ (код 0x7F) в строковом литерале
+function integer base() {
+  declare string s = "ab";
+  back 0;
+}

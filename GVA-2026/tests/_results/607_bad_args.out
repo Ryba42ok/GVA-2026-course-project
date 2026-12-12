@@ -1,0 +1,5 @@
+|function integer base() {| declare integer x = 1;| logLine(max(x, ));| back 0;|}|!!! ERROR !!!
+ERROR CODE: 607
+MESSAGE:  Ошибка в аргументах вызова функции
+STRING: 4, POSITION: 0
+

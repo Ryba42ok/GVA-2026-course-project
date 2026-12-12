@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:54
+========================================
+
+--- Boot parameters ---
+Input file:   2_lex\210_number_too_big.txt
+Output file:  _results\210_number_too_big.out
+protocol file: _results\210_number_too_big.log
+
+!!! ERROR !!!
+ERROR CODE: 210
+MESSAGE:  Значение числового литерала больше 2^32-1
+STRING: 3, POSITION: 32
+

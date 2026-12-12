@@ -1,0 +1,6 @@
+$ 408: локальная переменная совпадает с глобальной
+declare integer g = 42;
+function integer base() {
+  declare integer g = 10;
+  back 0;
+}

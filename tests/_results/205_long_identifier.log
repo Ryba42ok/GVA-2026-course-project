@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\205_long_identifier.txt
+Output file:  E:\study\curs_project\SE\tests\_results\205_long_identifier.out
+protocol file: E:\study\curs_project\SE\tests\_results\205_long_identifier.log
+
+!!! ERROR !!!
+ERROR CODE: 205
+MESSAGE:  Недопустимый идентификатор: длина больше 15 символов
+STRING: 3, POSITION: 34
+

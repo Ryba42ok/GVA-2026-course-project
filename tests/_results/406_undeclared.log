@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:23
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\406_undeclared.txt
+Output file:  E:\study\curs_project\SE\tests\_results\406_undeclared.out
+protocol file: E:\study\curs_project\SE\tests\_results\406_undeclared.log
+
+!!! ERROR !!!
+ERROR CODE: 406
+MESSAGE:  »спользование имени до объ€влени€
+STRING: 3, POSITION: 0
+

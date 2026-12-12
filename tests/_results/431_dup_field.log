@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:24
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\431_dup_field.txt
+Output file:  E:\study\curs_project\SE\tests\_results\431_dup_field.out
+protocol file: E:\study\curs_project\SE\tests\_results\431_dup_field.log
+
+!!! ERROR !!!
+ERROR CODE: 431
+MESSAGE:  Повторное объявление поля в структуре
+STRING: 3, POSITION: 0
+

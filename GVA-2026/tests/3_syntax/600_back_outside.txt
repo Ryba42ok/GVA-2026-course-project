@@ -1,0 +1,5 @@
+back 0;
+function integer base() {
+  back 0;
+}
+$ 600: back вне функции (строка 1)

@@ -1,0 +1,10 @@
+$ 612: после точки нет имени поля
+structure point {
+  declare integer x;
+  declare integer y;
+}
+function integer base() {
+  declare point q;
+  q. = 1;
+  back 0;
+}

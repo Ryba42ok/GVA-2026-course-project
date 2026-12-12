@@ -1,0 +1,10 @@
+$ 217: поле z не объ€влено в структуре point
+structure point {
+  declare integer x;
+  declare integer y;
+}
+function integer base() {
+  declare point p;
+  declare integer v = p.z;
+  back 0;
+}

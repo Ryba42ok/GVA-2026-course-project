@@ -1,0 +1,5 @@
+$ 215: uns допустим только с integer
+function integer base() {
+  declare uns string s;
+  back 0;
+}

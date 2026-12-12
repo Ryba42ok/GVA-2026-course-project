@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:58
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\426_repeat_zero.txt
+Output file:  _results\426_repeat_zero.out
+protocol file: _results\426_repeat_zero.log
+
+!!! ERROR !!!
+ERROR CODE: 426
+MESSAGE:  repeat должен выполняться хотя бы 1 раз
+STRING: 3, POSITION: 0
+

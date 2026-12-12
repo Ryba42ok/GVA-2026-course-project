@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:53
+========================================
+
+--- Boot parameters ---
+Input file:   _results\big.txt
+Output file:  _results\big.txt.out
+protocol file: _results\115.log
+
+!!! ERROR !!!
+ERROR CODE: 115
+MESSAGE:  Превышен максимальный размер исходного файла (1 МБ)
+STRING: 10382, POSITION: 94
+

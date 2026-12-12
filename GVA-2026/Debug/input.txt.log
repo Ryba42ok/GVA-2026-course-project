@@ -1,6 +1,6 @@
 ========================================
           Work Protocol
-          DATE: 12.12.2026 02:41:03
+          DATE: 12.12.2026 21:43:07
 ========================================
 
 --- Boot parameters ---
@@ -9,7 +9,7 @@ Output file:  E:\study\curs_project\SE\GVA-2026\Debug\input.txt.out
 protocol file: E:\study\curs_project\SE\GVA-2026\Debug\input.txt.log
 
 !!! ERROR !!!
-ERROR CODE: 419
-MESSAGE:  недопустимое значение типа uns integer
-STRING: 36, POSITION: 0
+ERROR CODE: 204
+MESSAGE:  Нераспознанный символ в исходном коде
+STRING: 71, POSITION: 10
 

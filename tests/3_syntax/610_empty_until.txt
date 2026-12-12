@@ -1,0 +1,5 @@
+$ 610: пустое условие until
+function integer base() {
+  until () { logLine(1); }
+  back 0;
+}

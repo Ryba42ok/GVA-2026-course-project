@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:57
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\417_div_zero.txt
+Output file:  _results\417_div_zero.out
+protocol file: _results\417_div_zero.log
+
+!!! ERROR !!!
+ERROR CODE: 417
+MESSAGE:  Деление на целочисленный литерал 0
+STRING: 3, POSITION: 0
+

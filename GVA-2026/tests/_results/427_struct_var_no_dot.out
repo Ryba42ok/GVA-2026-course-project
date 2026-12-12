@@ -1,0 +1,1 @@
+|structure point {| declare integer x;| declare integer y;|}|function integer base() {| declare point p;| logLine(p);| back 0;|}|

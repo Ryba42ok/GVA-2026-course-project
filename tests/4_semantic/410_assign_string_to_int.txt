@@ -1,0 +1,6 @@
+$ 410: присваивание строки целой переменной
+function integer base() {
+  declare integer num = 5;
+  num = "text";
+  back 0;
+}

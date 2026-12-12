@@ -1,0 +1,4 @@
+|function integer f() {| back 0;|}|!!! ERROR !!!
+ERROR CODE: 602
+MESSAGE:  Ошибка в выражении
+

@@ -1,1 +1,0 @@
-declare integer globalValue = 42;|function integer base() {| declare integer globalValue = 10; | declare string text = "Hello";| declare integer num = 5;| num = text; | log(shadowVar);| declare integer shadowVar = 20;| back "Done"; |}

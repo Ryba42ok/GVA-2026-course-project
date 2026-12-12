@@ -1,0 +1,5 @@
+|function integer base() {| declare symbol c = 'ab';| back 0;|}|!!! ERROR !!!
+ERROR CODE: 213
+MESSAGE:  Недопустимый символьный литерал
+STRING: 3, POSITION: 20
+

@@ -1,0 +1,20 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:24
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\428_struct_name.txt
+Output file:  E:\study\curs_project\SE\tests\_results\428_struct_name.out
+protocol file: E:\study\curs_project\SE\tests\_results\428_struct_name.log
+
+!!! ERROR !!!
+ERROR CODE: 416
+MESSAGE:  Не совпадение типа параметра с тем что указывался при объявлении
+STRING: 7, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 428
+MESSAGE:  Имя структуры допустимо только после structure и declare
+STRING: 7, POSITION: 0
+

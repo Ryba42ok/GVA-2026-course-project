@@ -1,0 +1,6 @@
+$ 432: tell с выражением
+function integer base() {
+  declare integer a = 1;
+  tell(a + 1);
+  back 0;
+}

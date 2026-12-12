@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:20
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\204_unknown_symbol.txt
+Output file:  E:\study\curs_project\SE\tests\_results\204_unknown_symbol.out
+protocol file: E:\study\curs_project\SE\tests\_results\204_unknown_symbol.log
+
+!!! ERROR !!!
+ERROR CODE: 204
+MESSAGE:  Нераспознанный символ в исходном коде
+STRING: 3, POSITION: 23
+

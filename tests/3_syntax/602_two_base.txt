@@ -1,0 +1,7 @@
+$ 602 (402): две функции base
+function integer base() {
+  back 0;
+}
+function integer base() {
+  back 0;
+}

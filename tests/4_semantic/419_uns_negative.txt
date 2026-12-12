@@ -1,0 +1,5 @@
+$ 419: отрицательное значение uns integer
+function integer base() {
+  declare uns integer u = -5u;
+  back 0;
+}

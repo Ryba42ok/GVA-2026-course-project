@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\218_double_minus.txt
+Output file:  E:\study\curs_project\SE\tests\_results\218_double_minus.out
+protocol file: E:\study\curs_project\SE\tests\_results\218_double_minus.log
+
+!!! ERROR !!!
+ERROR CODE: 218
+MESSAGE:  Встречен двойной минус
+STRING: 4, POSITION: 7
+

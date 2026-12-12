@@ -1,0 +1,6 @@
+$ 607: ошибка в аргументах вызова (пустой аргумент)
+function integer base() {
+  declare integer x = 1;
+  logLine(max(x, ));
+  back 0;
+}

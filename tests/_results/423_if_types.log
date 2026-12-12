@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:24
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\423_if_types.txt
+Output file:  E:\study\curs_project\SE\tests\_results\423_if_types.out
+protocol file: E:\study\curs_project\SE\tests\_results\423_if_types.log
+
+!!! ERROR !!!
+ERROR CODE: 423
+MESSAGE:  Сравнение операндов разных типов
+STRING: 4, POSITION: 0
+

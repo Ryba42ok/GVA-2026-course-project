@@ -1,0 +1,7 @@
+$ 411: тип back не совпадает с типом функции
+function integer f() {
+  back "s";
+}
+function integer base() {
+  back 0;
+}

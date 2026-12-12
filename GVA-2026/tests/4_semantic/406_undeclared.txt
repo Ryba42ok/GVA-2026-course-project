@@ -1,0 +1,5 @@
+$ 406: использование необъ€вленной переменной
+function integer base() {
+  logLine(k);
+  back 0;
+}

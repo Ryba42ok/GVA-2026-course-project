@@ -1,0 +1,5 @@
+$ 433: void-функция в выражении
+function integer base() {
+  declare integer y = logLine(1);
+  back 0;
+}

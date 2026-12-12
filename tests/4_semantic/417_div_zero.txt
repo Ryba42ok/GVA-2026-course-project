@@ -1,0 +1,5 @@
+$ 417: деление на литерал 0
+function integer base() {
+  declare integer x = 10 / 0;
+  back 0;
+}

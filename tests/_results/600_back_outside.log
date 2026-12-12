@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:22
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\3_syntax\600_back_outside.txt
+Output file:  E:\study\curs_project\SE\tests\_results\600_back_outside.out
+protocol file: E:\study\curs_project\SE\tests\_results\600_back_outside.log
+
+!!! ERROR !!!
+ERROR CODE: 600
+MESSAGE:  Неверная структура программы
+STRING: 1, POSITION: 0
+

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:54
+========================================
+
+--- Boot parameters ---
+Input file:   2_lex\208_bad_octal.txt
+Output file:  _results\208_bad_octal.out
+protocol file: _results\208_bad_octal.log
+
+!!! ERROR !!!
+ERROR CODE: 208
+MESSAGE:  Неверный формат числового литерала (основание/цифры/суффикс)
+STRING: 3, POSITION: 25
+

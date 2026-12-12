@@ -1,0 +1,5 @@
+$ 205: идентификатор длиннее 15 символов
+function integer base() {
+  declare integer veryLongIdentifierName = 1;
+  back 0;
+}

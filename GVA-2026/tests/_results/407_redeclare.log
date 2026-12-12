@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:56
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\407_redeclare.txt
+Output file:  _results\407_redeclare.out
+protocol file: _results\407_redeclare.log
+
+!!! ERROR !!!
+ERROR CODE: 407
+MESSAGE:  Повторное объявление имени в одной области видимости
+STRING: 4, POSITION: 0
+

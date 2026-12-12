@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:57
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\416_arg_type.txt
+Output file:  _results\416_arg_type.out
+protocol file: _results\416_arg_type.log
+
+!!! ERROR !!!
+ERROR CODE: 416
+MESSAGE:  Не совпадение типа параметра с тем что указывался при объявлении
+STRING: 3, POSITION: 0
+

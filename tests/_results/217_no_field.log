@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\217_no_field.txt
+Output file:  E:\study\curs_project\SE\tests\_results\217_no_field.out
+protocol file: E:\study\curs_project\SE\tests\_results\217_no_field.log
+
+!!! ERROR !!!
+ERROR CODE: 217
+MESSAGE:  Поле не найдено в структуре
+STRING: 8, POSITION: 23
+

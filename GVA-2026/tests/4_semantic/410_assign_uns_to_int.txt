@@ -1,0 +1,7 @@
+$ 410: присваивание uns integer в integer
+function integer base() {
+  declare integer a = 1;
+  declare uns integer b = 2u;
+  a = b;
+  back 0;
+}

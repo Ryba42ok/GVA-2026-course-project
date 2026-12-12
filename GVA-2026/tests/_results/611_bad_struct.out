@@ -1,0 +1,5 @@
+structure s { declare integer; }|function integer base() {| back 0;|}||!!! ERROR !!!
+ERROR CODE: 611
+MESSAGE:  ќшибка в объ€влении полей структуры
+STRING: 1, POSITION: 0
+

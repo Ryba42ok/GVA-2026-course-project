@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:24
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\419_uns_negative.txt
+Output file:  E:\study\curs_project\SE\tests\_results\419_uns_negative.out
+protocol file: E:\study\curs_project\SE\tests\_results\419_uns_negative.log
+
+!!! ERROR !!!
+ERROR CODE: 419
+MESSAGE:  недопустимое значение типа uns integer
+STRING: 3, POSITION: 0
+

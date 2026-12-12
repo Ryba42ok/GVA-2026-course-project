@@ -1,0 +1,5 @@
+|function integer base() {| declare integer x = 5 @ 3;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 204
+MESSAGE:  Нераспознанный символ в исходном коде
+STRING: 3, POSITION: 23
+

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:55
+========================================
+
+--- Boot parameters ---
+Input file:   3_syntax\602_double_operator.txt
+Output file:  _results\602_double_operator.out
+protocol file: _results\602_double_operator.log
+
+!!! ERROR !!!
+ERROR CODE: 602
+MESSAGE:  Ошибка в выражении
+STRING: 4, POSITION: 0
+

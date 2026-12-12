@@ -1,0 +1,5 @@
+|structure point {| declare integer x;| declare integer y;|}|function integer base() {| declare point q;| q. = 1;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 612
+MESSAGE:  Ошибка в обращении к полю структуры
+STRING: 8, POSITION: 0
+

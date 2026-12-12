@@ -1,0 +1,7 @@
+$ 422: cycle со строкой
+function integer base() {
+  declare string s = "a";
+  declare integer i = 0;
+  cycle (i = 0, s == "a", i = i + 1) { logLine(i); }
+  back 0;
+}

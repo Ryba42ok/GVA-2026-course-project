@@ -1,0 +1,7 @@
+$ 435: рекурсивный вызов
+function integer f(integer n) {
+  back f(n);
+}
+function integer base() {
+  back 0;
+}

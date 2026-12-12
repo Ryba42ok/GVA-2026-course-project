@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:23
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\3_syntax\612_bad_field_access.txt
+Output file:  E:\study\curs_project\SE\tests\_results\612_bad_field_access.out
+protocol file: E:\study\curs_project\SE\tests\_results\612_bad_field_access.log
+
+!!! ERROR !!!
+ERROR CODE: 612
+MESSAGE:  Ошибка в обращении к полю структуры
+STRING: 8, POSITION: 0
+

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:23
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\410_assign_uns_to_int.txt
+Output file:  E:\study\curs_project\SE\tests\_results\410_assign_uns_to_int.out
+protocol file: E:\study\curs_project\SE\tests\_results\410_assign_uns_to_int.log
+
+!!! ERROR !!!
+ERROR CODE: 410
+MESSAGE:  Ќесовпадение типа при присваивании
+STRING: 5, POSITION: 0
+

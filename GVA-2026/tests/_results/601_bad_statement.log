@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:55
+========================================
+
+--- Boot parameters ---
+Input file:   3_syntax\601_bad_statement.txt
+Output file:  _results\601_bad_statement.out
+protocol file: _results\601_bad_statement.log
+
+!!! ERROR !!!
+ERROR CODE: 601
+MESSAGE:  Ошибочный оператор
+STRING: 4, POSITION: 0
+

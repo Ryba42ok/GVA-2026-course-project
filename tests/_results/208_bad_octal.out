@@ -1,0 +1,5 @@
+|function integer base() {| declare integer o = 0o19;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 208
+MESSAGE:  Неверный формат числового литерала (основание/цифры/суффикс)
+STRING: 3, POSITION: 25
+

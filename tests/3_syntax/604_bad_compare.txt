@@ -1,0 +1,6 @@
+$ 604: ошибка в операции сравнения (нет знака)
+function integer base() {
+  declare integer a = 1;
+  if (a 1) { logLine(a); }
+  back 0;
+}

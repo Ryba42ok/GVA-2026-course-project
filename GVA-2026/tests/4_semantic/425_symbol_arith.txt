@@ -1,0 +1,5 @@
+$ 425: арифметика с symbol
+function integer base() {
+  declare symbol c = 'a' + 'b';
+  back 0;
+}

@@ -1,0 +1,1 @@
+|function integer base() {| declare string s = "a";| if (s < 1) { logLine(s); }| back 0;|}|

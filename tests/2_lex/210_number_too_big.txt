@@ -1,0 +1,5 @@
+$ 210: значение литерала больше 2^32-1
+function integer base() {
+  declare integer v = 99999999999;
+  back 0;
+}

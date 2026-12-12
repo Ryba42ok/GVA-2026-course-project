@@ -1,0 +1,1 @@
+|function integer base() {| declare string s = "a";| repeat s times { logLine(1); }| back 0;|}|

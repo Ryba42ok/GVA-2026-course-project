@@ -1,0 +1,14 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:20
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\200_lex_table_overflow.txt
+Output file:  E:\study\curs_project\SE\tests\_results\200_lex_table_overflow.out
+protocol file: E:\study\curs_project\SE\tests\_results\200_lex_table_overflow.log
+
+!!! ERROR !!!
+ERROR CODE: 200
+MESSAGE:  Ошибка: таблица лексем переполнена.
+

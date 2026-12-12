@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\213_bad_symbol.txt
+Output file:  E:\study\curs_project\SE\tests\_results\213_bad_symbol.out
+protocol file: E:\study\curs_project\SE\tests\_results\213_bad_symbol.log
+
+!!! ERROR !!!
+ERROR CODE: 213
+MESSAGE:  Недопустимый символьный литерал
+STRING: 3, POSITION: 20
+

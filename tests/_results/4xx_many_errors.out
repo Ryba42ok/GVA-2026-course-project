@@ -1,0 +1,1 @@
+|declare integer g = 1;|function integer base() {|declare integer g = 2;|declare integer a = 1;|declare integer a = 3;|a = "text";|logLine(k);|declare integer z = 10 / 0;|repeat 0 times { logLine(1); }|back 0;|}|

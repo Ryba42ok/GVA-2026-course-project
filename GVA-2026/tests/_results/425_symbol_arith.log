@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:58
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\425_symbol_arith.txt
+Output file:  _results\425_symbol_arith.out
+protocol file: _results\425_symbol_arith.log
+
+!!! ERROR !!!
+ERROR CODE: 425
+MESSAGE:  GVA-2026 не поддерживает арифметических операций с типом symbol
+STRING: 3, POSITION: 0
+

@@ -1,0 +1,7 @@
+function integer f(integer) {
+  back 0;
+}
+function integer base() {
+  back 0;
+}
+$ 606: у параметра функции нет имени (строка 1)

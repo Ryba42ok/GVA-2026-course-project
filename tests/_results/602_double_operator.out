@@ -1,0 +1,5 @@
+|function integer base() {| declare integer a = 1;| a = a * * 2;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 602
+MESSAGE:  Ошибка в выражении
+STRING: 4, POSITION: 0
+

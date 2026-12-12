@@ -35,7 +35,7 @@ if errorlevel 1 (
 
 :: ---------- 3. Линковка (link) ----------
 echo [3/4] Линковка (link)...
-link /nologo /subsystem:console /out:assembly.exe /entry:mainCRTStartup assembly.obj StandartLib.lib kernel32.lib ucrtd.lib vcruntimed.lib msvcrtd.lib msvcprtd.lib
+link /subsystem:console assembly.obj
 if errorlevel 1 (
     echo
     echo [ОШИБКА] Ошибка линковки исполняемого файла ^(link^).

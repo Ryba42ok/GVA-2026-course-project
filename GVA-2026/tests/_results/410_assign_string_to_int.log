@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:56
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\410_assign_string_to_int.txt
+Output file:  _results\410_assign_string_to_int.out
+protocol file: _results\410_assign_string_to_int.log
+
+!!! ERROR !!!
+ERROR CODE: 410
+MESSAGE:  Ќесовпадение типа при присваивании
+STRING: 4, POSITION: 0
+

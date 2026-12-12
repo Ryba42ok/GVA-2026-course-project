@@ -1,0 +1,40 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:25
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\4xx_many_errors.txt
+Output file:  E:\study\curs_project\SE\tests\_results\4xx_many_errors.out
+protocol file: E:\study\curs_project\SE\tests\_results\4xx_many_errors.log
+
+!!! ERROR !!!
+ERROR CODE: 408
+MESSAGE:  Объявление имени в локальной области, при существовании такой же в глобальной
+STRING: 4, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 407
+MESSAGE:  Повторное объявление имени в одной области видимости
+STRING: 6, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 410
+MESSAGE:  Несовпадение типа при присваивании
+STRING: 7, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 406
+MESSAGE:  Использование имени до объявления
+STRING: 8, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 417
+MESSAGE:  Деление на целочисленный литерал 0
+STRING: 9, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 426
+MESSAGE:  repeat должен выполняться хотя бы 1 раз
+STRING: 10, POSITION: 0
+

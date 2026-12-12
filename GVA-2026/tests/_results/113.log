@@ -1,0 +1,14 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:51
+========================================
+
+--- Boot parameters ---
+Input file:   0_control\full_features.txt
+Output file:  no_such_dir\test.out
+protocol file: _results\113.log
+
+!!! ERROR !!!
+ERROR CODE: 113
+MESSAGE:  Ошибка при открытии файла для записи (-out)
+

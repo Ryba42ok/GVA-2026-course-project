@@ -1,0 +1,14 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:51
+========================================
+
+--- Boot parameters ---
+Input file:   nofile.txt
+Output file:  nofile.txt.out
+protocol file: _results\110.log
+
+!!! ERROR !!!
+ERROR CODE: 110
+MESSAGE:  Ошибка при открытии файла с исходным кодом (-in)
+

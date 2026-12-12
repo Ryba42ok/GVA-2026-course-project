@@ -1,0 +1,188 @@
+$ GVA-2026: демонстрация всех возможностей языка (типы, литералы, операции, конструкции, библиотека)
+
+$ ---- пользовательский тип structure (поля всех базовых типов)
+structure student {
+  declare string name;
+  declare uns integer score;
+  declare symbol grade;
+  declare integer age;
+}
+
+$ ---- глобальные переменные всех типов
+declare integer gCount = 0;
+declare uns integer gLimit = 100u;
+declare string gTitle = "GVA-2026";
+declare symbol gMark = '*';
+declare integer gEmpty;
+
+$ ---- функция integer с двумя параметрами
+function integer sum(integer a, integer b)
+{
+  back a + b;
+}
+
+$ ---- функция uns integer с параметром uns integer
+function uns integer twice(uns integer v)
+{
+  back v * 2u;
+}
+
+$ ---- функция string: конкатенация строк
+function string greet(string who)
+{
+  declare string s = "Привет, " + who + "!";
+  back s;
+}
+
+$ ---- функция symbol: условие if / otherwise
+function symbol mark(integer points)
+{
+  declare symbol c = 'C';
+  if (points >= 90) {
+    c = 'A';
+  }
+  otherwise {
+    if (points >= 75) {
+      c = 'B';
+    }
+  }
+  back c;
+}
+
+$ ---- главная функция
+function integer base()
+{
+  $ --- литералы: десятичный, 0d, восьмеричный 0o, беззнаковые u, символ, строка
+  declare integer dec = 255;
+  declare integer dlit = 0d100;
+  declare integer oct = 0o17;
+  declare uns integer u1 = 4294967295u;
+  declare uns integer u2 = 0o777u;
+  declare uns integer u3 = 0d0u;
+  declare integer neg = -42;
+  declare symbol ch = 'g';
+  declare string str = "строка";
+  declare string empty = "";
+
+  logLine("=== Литералы ===");
+  log("255 = "); logLine(dec);
+  log("0d100 = "); logLine(dlit);
+  log("0o17 = "); logLine(oct);
+  log("4294967295u = "); logLine(u1);
+  log("0o777u = "); logLine(u2);
+  log("0d0u = "); logLine(u3);
+  log("-42 = "); logLine(neg);
+  log("'g' = "); logLine(ch);
+  log("str = "); logLine(str);
+  log("empty = ["); log(empty); logLine("]");
+  log("gEmpty (по умолчанию) = "); logLine(gEmpty);
+
+  $ --- арифметические операции
+  declare integer a = 17;
+  declare integer b = 5;
+  declare integer r = 0;
+  logLine("=== Арифметика (a = 17, b = 5) ===");
+  r = a + b;   log("a + b = ");  logLine(r);
+  r = a - b;   log("a - b = ");  logLine(r);
+  r = a * b;   log("a * b = ");  logLine(r);
+  r = a / b;   log("a / b = ");  logLine(r);
+  r = b ^^ 3;  log("b ^^ 3 = "); logLine(r);
+  r = -a + b;  log("-a + b = "); logLine(r);
+  r = (a + b) * 2 - a / (b - 2);
+  log("(a + b) * 2 - a / (b - 2) = "); logLine(r);
+
+  $ --- битовые операции
+  logLine("=== Битовые операции ===");
+  r = 12 & 10;  log("12 & 10 = "); logLine(r);
+  r = 12 \ 10;  log("12 \ 10 = "); logLine(r);
+  r = 12 ^ 10;  log("12 ^ 10 = "); logLine(r);
+  r = ~0;       log("~0 = ");      logLine(r);
+
+  $ --- uns integer
+  declare uns integer x = 7u;
+  declare uns integer y = 3u;
+  declare uns integer z = 0u;
+  logLine("=== uns integer ===");
+  z = x * y + gLimit;  log("7u * 3u + 100u = "); logLine(z);
+  z = twice(x);        log("twice(7u) = ");      logLine(z);
+
+  $ --- строки и символы
+  logLine("=== Строки и символы ===");
+  declare string hello = greet(gTitle);
+  logLine(hello);
+  declare string full = str + ", " + "конкатенация";
+  logLine(full);
+  log("gMark = "); logLine(gMark);
+
+  $ --- структура: запись и чтение полей
+  logLine("=== Структура ===");
+  declare student st;
+  st.name = "Иван";
+  st.score = 95u;
+  st.age = 19;
+  st.grade = mark(95);
+  log("name = ");  logLine(st.name);
+  log("score = "); logLine(st.score);
+  log("age = ");   logLine(st.age);
+  log("grade = "); logLine(st.grade);
+
+  $ --- сравнения и логические операции в if / otherwise
+  logLine("=== Условия ===");
+  if (a > b) { logLine("a > b"); }
+  if (a >= 17) { logLine("a >= 17"); }
+  if (b < a) { logLine("b < a"); }
+  if (b <= 5) { logLine("b <= 5"); }
+  if (a == 17 and b != 0) { logLine("a == 17 and b != 0"); }
+  if (a < 0 or b == 5) { logLine("a < 0 or b == 5"); }
+  if (not (a < b)) { logLine("not (a < b)"); }
+  if (str == "строка") { logLine("строки равны"); }
+  if (ch == 'g') { logLine("символ g"); }
+  if (st.age > 18) {
+    logLine("совершеннолетний");
+  }
+  otherwise {
+    logLine("несовершеннолетний");
+  }
+
+  $ --- цикл cycle (аналог for)
+  logLine("=== Циклы ===");
+  declare integer i = 0;
+  cycle (i = 1, i <= 5, i = i + 1) {
+    gCount = gCount + i;
+  }
+  log("cycle: сумма 1..5 = "); logLine(gCount);
+
+  $ --- цикл until (выполняется, пока условие истинно)
+  declare integer k = 1;
+  until (k < 100) {
+    k = k * 2;
+  }
+  log("until: k = "); logLine(k);
+
+  $ --- цикл repeat: число повторений литералом и выражением
+  repeat 3 times {
+    log(gMark);
+  }
+  logLine("");
+  declare integer n = 2;
+  repeat (n + 1) times {
+    log("#");
+  }
+  logLine("");
+
+  $ --- стандартная библиотека
+  logLine("=== Стандартная библиотека ===");
+  log("sum(2, 3) = "); logLine(sum(2, 3));
+  log("max(a, b) = "); logLine(max(a, b));
+  log("min(a, b) = "); logLine(min(a, b));
+  swap(a, b);
+  log("swap(a, b): a = "); log(a); log(", b = "); logLine(b);
+  declare integer userVal;
+  logLine("Введите целое число:");
+  tell(userVal);
+  log("Удвоенное значение: "); logLine(userVal * 2);
+  declare string today = date();
+  declare string now = time();
+  logLine("Дата: " + today + " Время: " + now);
+  back 0;
+}

@@ -1,0 +1,6 @@
+$ 601: ошибочный оператор (выражение без присваивания)
+function integer base() {
+  declare integer a = 1;
+  a + 1;
+  back 0;
+}

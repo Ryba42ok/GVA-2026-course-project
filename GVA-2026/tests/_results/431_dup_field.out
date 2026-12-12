@@ -1,0 +1,1 @@
+structure s {| declare integer a;| declare integer a;|}|function integer base() {| back 0;|}||

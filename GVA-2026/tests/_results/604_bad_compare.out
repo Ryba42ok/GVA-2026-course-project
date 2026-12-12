@@ -1,0 +1,5 @@
+|function integer base() {| declare integer a = 1;| if (a 1) { logLine(a); }| back 0;|}|!!! ERROR !!!
+ERROR CODE: 604
+MESSAGE:  Ошибка в операции сравнения
+STRING: 4, POSITION: 0
+

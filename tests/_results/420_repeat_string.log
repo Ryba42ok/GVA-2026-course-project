@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:24
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\420_repeat_string.txt
+Output file:  E:\study\curs_project\SE\tests\_results\420_repeat_string.out
+protocol file: E:\study\curs_project\SE\tests\_results\420_repeat_string.log
+
+!!! ERROR !!!
+ERROR CODE: 420
+MESSAGE:  repeat не принимает строкового аргумента
+STRING: 4, POSITION: 0
+

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:20
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\1_input\111_bad_char.txt
+Output file:  E:\study\curs_project\SE\tests\_results\111_bad_char.out
+protocol file: E:\study\curs_project\SE\tests\_results\111_bad_char.log
+
+!!! ERROR !!!
+ERROR CODE: 111
+MESSAGE:  Недопустимый символ в исходном файле (-in)
+STRING: 3, POSITION: 5
+

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:58
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\432_tell_expr.txt
+Output file:  _results\432_tell_expr.out
+protocol file: _results\432_tell_expr.log
+
+!!! ERROR !!!
+ERROR CODE: 432
+MESSAGE:  tell: аргумент должен быть переменной, вызов допустим только отдельным оператором
+STRING: 4, POSITION: 0
+

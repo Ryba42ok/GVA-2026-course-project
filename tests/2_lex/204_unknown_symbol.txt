@@ -1,0 +1,5 @@
+$ 204: нераспознанный символ @
+function integer base() {
+  declare integer x = 5 @ 3;
+  back 0;
+}

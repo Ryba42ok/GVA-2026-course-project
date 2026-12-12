@@ -1,0 +1,5 @@
+$ 111: недопустимый символ с кодом 0x01 (строка 3, позиция 5)
+function integer base() {
+  declare integer a = 1;
+  back 0;
+}

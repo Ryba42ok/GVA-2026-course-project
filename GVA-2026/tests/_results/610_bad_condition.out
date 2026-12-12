@@ -1,0 +1,5 @@
+|function integer base() {| declare integer a = 1;| if (a > 1 and ) { logLine(a); }| back 0;|}|!!! ERROR !!!
+ERROR CODE: 610
+MESSAGE:  Ошибка в условии
+STRING: 4, POSITION: 0
+

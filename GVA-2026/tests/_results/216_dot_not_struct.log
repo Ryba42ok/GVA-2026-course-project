@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:54
+========================================
+
+--- Boot parameters ---
+Input file:   2_lex\216_dot_not_struct.txt
+Output file:  _results\216_dot_not_struct.out
+protocol file: _results\216_dot_not_struct.log
+
+!!! ERROR !!!
+ERROR CODE: 216
+MESSAGE:  Оператор '.' применён не к переменной-структуре
+STRING: 4, POSITION: 4
+

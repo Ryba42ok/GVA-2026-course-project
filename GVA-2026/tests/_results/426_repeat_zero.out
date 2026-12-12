@@ -1,0 +1,1 @@
+|function integer base() {| repeat 0 times { logLine(1); }| back 0;|}|

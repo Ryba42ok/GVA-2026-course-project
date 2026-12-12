@@ -1,0 +1,6 @@
+$ 424: операция - для строк
+function integer base() {
+  declare string s = "a";
+  declare string r = s - "b";
+  back 0;
+}

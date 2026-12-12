@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:22
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\3_syntax\606_bad_params.txt
+Output file:  E:\study\curs_project\SE\tests\_results\606_bad_params.out
+protocol file: E:\study\curs_project\SE\tests\_results\606_bad_params.log
+
+!!! ERROR !!!
+ERROR CODE: 606
+MESSAGE:  Ошибка в параметрах объявления функции
+STRING: 1, POSITION: 0
+

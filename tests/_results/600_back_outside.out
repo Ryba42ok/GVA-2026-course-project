@@ -1,0 +1,5 @@
+back 0;|function integer base() {| back 0;|}||!!! ERROR !!!
+ERROR CODE: 600
+MESSAGE:  Неверная структура программы
+STRING: 1, POSITION: 0
+

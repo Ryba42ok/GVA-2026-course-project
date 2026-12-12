@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:53
+========================================
+
+--- Boot parameters ---
+Input file:   2_lex\206_long_number.txt
+Output file:  _results\206_long_number.out
+protocol file: _results\206_long_number.log
+
+!!! ERROR !!!
+ERROR CODE: 206
+MESSAGE:  Слишком длинный числовой литерал (больше 31 символа)
+STRING: 3, POSITION: 54
+

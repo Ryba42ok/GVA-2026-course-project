@@ -1,0 +1,5 @@
+|function integer base() {| declare integer veryLongIdentifierName = 1;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 205
+MESSAGE:  Недопустимый идентификатор: длина больше 15 символов
+STRING: 3, POSITION: 34
+

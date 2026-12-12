@@ -1,0 +1,6 @@
+$ 218: двойной минус
+function integer base() {
+  declare integer x = 1;
+  x = 5 -- 3;
+  back 0;
+}

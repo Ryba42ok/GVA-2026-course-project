@@ -1,0 +1,5 @@
+$ 434: имя функции стандартной библиотеки как переменная
+function integer base() {
+  declare integer max = 1;
+  back 0;
+}

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:23
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\408_local_vs_global.txt
+Output file:  E:\study\curs_project\SE\tests\_results\408_local_vs_global.out
+protocol file: E:\study\curs_project\SE\tests\_results\408_local_vs_global.log
+
+!!! ERROR !!!
+ERROR CODE: 408
+MESSAGE:  ќбъ€вление имени в локальной области, при существовании такой же в глобальной
+STRING: 4, POSITION: 0
+

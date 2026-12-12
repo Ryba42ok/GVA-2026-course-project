@@ -1,0 +1,5 @@
+|function integer base() {| back 0;|}|function integer base() {| back 0;|}|!!! ERROR !!!
+ERROR CODE: 602
+MESSAGE:  Ошибка в выражении
+STRING: 5, POSITION: 0
+

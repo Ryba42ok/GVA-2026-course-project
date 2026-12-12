@@ -1,0 +1,6 @@
+$ 421: until со строкой
+function integer base() {
+  declare string s = "a";
+  until (s == "a") { logLine(1); }
+  back 0;
+}

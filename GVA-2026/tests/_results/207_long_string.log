@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:54
+========================================
+
+--- Boot parameters ---
+Input file:   2_lex\207_long_string.txt
+Output file:  _results\207_long_string.out
+protocol file: _results\207_long_string.log
+
+!!! ERROR !!!
+ERROR CODE: 207
+MESSAGE:  Превышена максимальная длина строкового литерала (255)
+STRING: 3, POSITION: 277
+

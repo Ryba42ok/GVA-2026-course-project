@@ -1,0 +1,5 @@
+|function integer base() {| declare string s = "ab";| back 0;|}|!!! ERROR !!!
+ERROR CODE: 209
+MESSAGE:  Недопустимый символ в строковом литерале
+STRING: 3, POSITION: 25
+

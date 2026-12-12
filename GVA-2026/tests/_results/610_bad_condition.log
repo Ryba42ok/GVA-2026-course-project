@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:55
+========================================
+
+--- Boot parameters ---
+Input file:   3_syntax\610_bad_condition.txt
+Output file:  _results\610_bad_condition.out
+protocol file: _results\610_bad_condition.log
+
+!!! ERROR !!!
+ERROR CODE: 610
+MESSAGE:  Ошибка в условии
+STRING: 4, POSITION: 0
+

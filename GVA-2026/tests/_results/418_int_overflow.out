@@ -1,0 +1,1 @@
+|function integer base() {| declare integer v = 2147483648;| back 0;|}|

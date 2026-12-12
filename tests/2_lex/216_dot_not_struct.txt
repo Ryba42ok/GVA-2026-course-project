@@ -1,0 +1,6 @@
+$ 216: оператор '.' у переменной, не являющейся структурой
+function integer base() {
+  declare integer n = 1;
+  n.x = 2;
+  back 0;
+}

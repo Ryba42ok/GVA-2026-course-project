@@ -1,0 +1,1 @@
+|function integer base() {| logLine(max(1, 2, 3));| back 0;|}|

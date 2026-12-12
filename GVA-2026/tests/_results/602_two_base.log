@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:55
+========================================
+
+--- Boot parameters ---
+Input file:   3_syntax\602_two_base.txt
+Output file:  _results\602_two_base.out
+protocol file: _results\602_two_base.log
+
+!!! ERROR !!!
+ERROR CODE: 602
+MESSAGE:  Ошибка в выражении
+STRING: 5, POSITION: 0
+

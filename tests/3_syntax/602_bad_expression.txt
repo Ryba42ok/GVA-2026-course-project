@@ -1,0 +1,5 @@
+$ 602: ошибка в выражении (незаконченная скобка)
+function integer base() {
+  declare integer a = (1 + ;
+  back 0;
+}

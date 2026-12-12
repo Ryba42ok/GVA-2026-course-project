@@ -33,10 +33,9 @@ $ главная функция
 function integer base()
 {
   declare integer oct = 0o17;
-  declare uns integer big = 42949672955u;
+  declare uns integer big = 4294967295u;
   declare symbol ch = '|'; $asdasdasd "
   declare point p;
- 
   p.x = sum(2, 3);
   p.y = 20;
   logLine(hello("GVA"));
@@ -56,12 +55,12 @@ function integer base()
   }
 
   declare integer i = 0;
-  cycle (i = +1, i <= 3, i = i + 1) {
+  cycle (i = 1, i <= 3, i = i + 1) {
     Total = Total + i;
   }
   log("cycle: "); logLine(Total);
 
-  declare integer k = +234;
+  declare integer k = 234;
 logLine(k);
   until (k < 4) {
     k = k + 1;

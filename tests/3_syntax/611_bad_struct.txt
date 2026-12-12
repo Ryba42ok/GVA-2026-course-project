@@ -1,0 +1,5 @@
+structure s { declare integer; }
+function integer base() {
+  back 0;
+}
+$ 611: поле структуры без имени (строка 1)

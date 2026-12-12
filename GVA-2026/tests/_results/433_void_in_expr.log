@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:58
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\433_void_in_expr.txt
+Output file:  _results\433_void_in_expr.out
+protocol file: _results\433_void_in_expr.log
+
+!!! ERROR !!!
+ERROR CODE: 433
+MESSAGE:  Функцию типа void нельзя использовать в выражении или условии
+STRING: 3, POSITION: 0
+

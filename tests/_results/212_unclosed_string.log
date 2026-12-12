@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\212_unclosed_string.txt
+Output file:  E:\study\curs_project\SE\tests\_results\212_unclosed_string.out
+protocol file: E:\study\curs_project\SE\tests\_results\212_unclosed_string.log
+
+!!! ERROR !!!
+ERROR CODE: 212
+MESSAGE:  Незакрытый строковый литерал
+STRING: 3, POSITION: 20
+

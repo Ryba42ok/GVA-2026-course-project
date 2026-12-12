@@ -751,7 +751,8 @@ namespace Generation {
 
 		std::ostringstream out;
 		out << ".586\n.model flat, stdcall\noption casemap:none\n";
-		out << "includelib kernel32.lib\nincludelib " << RUNTIME_LIB << "\n\n";
+		out << "includelib kernel32.lib\nincludelib " << RUNTIME_LIB << "\n\n";    
+		out << "includelib ucrtd.lib\nincludelib vcruntimed.lib\nincludelib msvcrtd.lib\nincludelib msvcprtd.lib\n";
 		out << "ExitProcess PROTO, dwExitCode:DWORD\n";
 		out << "SetConsoleOutputCP PROTO, :DWORD\n";
 		out << "SetConsoleCP PROTO, :DWORD\n";

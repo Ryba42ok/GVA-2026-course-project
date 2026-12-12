@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:22
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\3_syntax\610_empty_until.txt
+Output file:  E:\study\curs_project\SE\tests\_results\610_empty_until.out
+protocol file: E:\study\curs_project\SE\tests\_results\610_empty_until.log
+
+!!! ERROR !!!
+ERROR CODE: 610
+MESSAGE:  Ошибка в условии
+STRING: 3, POSITION: 0
+

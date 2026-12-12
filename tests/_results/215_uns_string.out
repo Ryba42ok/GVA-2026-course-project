@@ -1,0 +1,5 @@
+|function integer base() {| declare uns string s;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 215
+MESSAGE:  Ќедопустимое использование uns (только с integer)
+STRING: 3, POSITION: 20
+

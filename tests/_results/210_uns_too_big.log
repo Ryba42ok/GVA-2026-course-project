@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:21
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\2_lex\210_uns_too_big.txt
+Output file:  E:\study\curs_project\SE\tests\_results\210_uns_too_big.out
+protocol file: E:\study\curs_project\SE\tests\_results\210_uns_too_big.log
+
+!!! ERROR !!!
+ERROR CODE: 210
+MESSAGE:  Значение числового литерала больше 2^32-1
+STRING: 3, POSITION: 36
+

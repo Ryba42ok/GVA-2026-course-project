@@ -729,7 +729,7 @@ namespace Lexer {
 				if (check(buf, typeString)) {
 					if (lt.size > 0 && LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
 					{
-						throw ERROR_THROW_IN(437, line, col);
+						throw ERROR_THROW_IN(215, line, col);
 					}
 					LT::Entry entr = { LEX_TYPE, line, col };
 					strcpy_s(lastTypeWord, buf);
@@ -740,7 +740,7 @@ namespace Lexer {
 				if (check(buf, typeSymbol)) {
 					if (lt.size > 0 && LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
 					{
-						throw ERROR_THROW_IN(437, line, col);
+						throw ERROR_THROW_IN(215, line, col);
 					}
 					LT::Entry entr = { LEX_TYPE, line };
 					strcpy_s(lastTypeWord, buf);
@@ -894,7 +894,7 @@ namespace Lexer {
 					if (prevLex(1) == LEX_UNS) {
 						int si = IT::IsId(it, id);                       // структуры глобальные, без префикса
 						if (si != (int)TI_NULLIDX && it.table[si].idtype == IT::S)
-							throw ERROR_THROW_IN(437, line, col);        // declare uns point p;
+							throw ERROR_THROW_IN(215, line, col);        // declare uns point p;
 					}
 
 					bool isFuncDecl = (lt.size >= 2 && prevLex(2) == LEX_FUNC &&  prevLex(1) == LEX_TYPE) || (lt.size >= 3 && prevLex(3) == LEX_FUNC && prevLex(2) == LEX_UNS && prevLex(1) == LEX_TYPE);
@@ -938,13 +938,13 @@ namespace Lexer {
 					if (isFieldAccess) {
 						IT::Entry& var = it.table[LT::GetEntry(lt, lt.size - 2).idxTI];
 						if (var.iddatatype != IT::STRUCT || var.structType[0] == '\0')
-							throw ERROR_THROW_IN(429, line, col);
+							throw ERROR_THROW_IN(216, line, col);
 						strcpy_s(fullId, var.structType);
 						strcat_s(fullId, "_");
 						strcat_s(fullId, id);
 						index = IT::IsId(it, fullId);
 						if (index == TI_NULLIDX) 
-							throw ERROR_THROW_IN(436, line, col);
+							throw ERROR_THROW_IN(217, line, col);
 						LT::Add(lt, LT::Entry{ LEX_ID, line, index });
 						continue;
 					}
@@ -1116,8 +1116,8 @@ namespace Lexer {
 						while (numPart[k] != '\0')
 						{
 							result = result * 8 + (numPart[k] - '0');
-							//if (result > 0xFFFFFFFFull)          // больше, чем вмещает даже uns integer
-							//	throw ERROR_THROW_IN(210, line, col);
+							if (result > 0xFFFFFFFFull)          // больше, чем вмещает даже uns integer
+								throw ERROR_THROW_IN(210, line, col);
 							k++;
 						}
 						IntLitEntry.value.vint = result;
@@ -1129,15 +1129,12 @@ namespace Lexer {
 						for (int k = 0; decSrc[k] != '\0'; k++)
 						{
 							res = res * 10 + (decSrc[k] - '0');
-							//if (res > 0xFFFFFFFFull)                         // больше, чем вмещает даже uns integer
-							//	throw ERROR_THROW_IN(210, line, col);
+							if (res > 0xFFFFFFFFull)                         // больше, чем вмещает даже uns integer
+								throw ERROR_THROW_IN(210, line, col);
 						}
 						IntLitEntry.Numsyst = IT::DEC;
 						IntLitEntry.value.vint = res;
 					}
-
-					/*if (!hasUnsSuffix && res > 2147483648ull)
-						throw ERROR_THROW_IN(214, line, col);*/
 
 					IT::Add(it, IntLitEntry);
 					int idx = it.size - 1;
@@ -1323,7 +1320,7 @@ namespace Lexer {
 			}
 			if (check(code, typeMinus)) {
 				if (lt.size > 0 && lt.table[lt.size - 1].lexema == LEX_MINUS)
-					throw ERROR_THROW_IN(613, line, col);
+					throw ERROR_THROW_IN(218, line, col);
 				LT::Entry entr = { LEX_MINUS, line };
 				LT::Add(lt, entr);
 				i++;

@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:58
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\434_stdlib_name.txt
+Output file:  _results\434_stdlib_name.out
+protocol file: _results\434_stdlib_name.log
+
+!!! ERROR !!!
+ERROR CODE: 434
+MESSAGE:  Имя совпадает с функцией стандартной библиотеки
+STRING: 3, POSITION: 0
+

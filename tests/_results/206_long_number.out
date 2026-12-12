@@ -1,0 +1,5 @@
+|function integer base() {| declare integer big = 1234567890123456789012345678901234;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 206
+MESSAGE:  Слишком длинный числовой литерал (больше 31 символа)
+STRING: 3, POSITION: 54
+

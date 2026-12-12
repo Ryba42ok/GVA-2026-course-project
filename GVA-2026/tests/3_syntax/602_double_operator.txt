@@ -1,0 +1,6 @@
+$ 602: ошибка в выражении (два знака подряд)
+function integer base() {
+  declare integer a = 1;
+  a = a * * 2;
+  back 0;
+}

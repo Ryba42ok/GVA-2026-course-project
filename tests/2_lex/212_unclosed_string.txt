@@ -1,0 +1,5 @@
+$ 212: незакрытый строковый литерал
+function integer base() {
+  declare string s = "abc;
+  back 0;
+}

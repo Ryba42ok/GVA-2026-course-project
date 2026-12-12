@@ -1,0 +1,1 @@
+|declare integer g = 42;|function integer base() {| declare integer g = 10;| back 0;|}|

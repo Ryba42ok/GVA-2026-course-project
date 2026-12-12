@@ -1,0 +1,5 @@
+function integer f(integer) {| back 0;|}|function integer base() {| back 0;|}||!!! ERROR !!!
+ERROR CODE: 606
+MESSAGE:  Ошибка в параметрах объявления функции
+STRING: 1, POSITION: 0
+

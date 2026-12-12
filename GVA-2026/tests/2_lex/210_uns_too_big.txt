@@ -1,0 +1,5 @@
+$ 210: беззнаковый литерал больше 2^32-1
+function integer base() {
+  declare uns integer v = 4294967296u;
+  back 0;
+}

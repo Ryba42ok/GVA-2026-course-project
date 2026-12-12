@@ -1,0 +1,5 @@
+$ 416: неверный тип аргумента
+function integer base() {
+  logLine(max("a", 2));
+  back 0;
+}

@@ -1,0 +1,6 @@
+$ 610: ошибка в условии (and без второго операнда)
+function integer base() {
+  declare integer a = 1;
+  if (a > 1 and ) { logLine(a); }
+  back 0;
+}

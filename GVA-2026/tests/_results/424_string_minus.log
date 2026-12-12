@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:57
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\424_string_minus.txt
+Output file:  _results\424_string_minus.out
+protocol file: _results\424_string_minus.log
+
+!!! ERROR !!!
+ERROR CODE: 424
+MESSAGE:  ќпераци€ недопустима дл€ типа string (разрешено только +)
+STRING: 4, POSITION: 0
+

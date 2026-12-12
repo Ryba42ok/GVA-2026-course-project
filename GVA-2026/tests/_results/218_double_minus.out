@@ -1,0 +1,5 @@
+|function integer base() {| declare integer x = 1;| x = 5 -- 3;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 218
+MESSAGE:  Встречен двойной минус
+STRING: 4, POSITION: 7
+

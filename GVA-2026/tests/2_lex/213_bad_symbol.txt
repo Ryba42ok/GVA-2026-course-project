@@ -1,0 +1,5 @@
+$ 213: неверный символьный литерал (два символа)
+function integer base() {
+  declare symbol c = 'ab';
+  back 0;
+}

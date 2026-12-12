@@ -1,0 +1,5 @@
+|function integer base() {| declare integer v = 99999999999;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 210
+MESSAGE:  Значение числового литерала больше 2^32-1
+STRING: 3, POSITION: 32
+

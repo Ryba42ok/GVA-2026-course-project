@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:18:57
+========================================
+
+--- Boot parameters ---
+Input file:   4_semantic\415_arg_count.txt
+Output file:  _results\415_arg_count.out
+protocol file: _results\415_arg_count.log
+
+!!! ERROR !!!
+ERROR CODE: 415
+MESSAGE:  Несовпадение числа параметров при передаче в функцию
+STRING: 3, POSITION: 0
+

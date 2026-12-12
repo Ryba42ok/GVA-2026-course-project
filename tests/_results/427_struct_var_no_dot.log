@@ -1,0 +1,20 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:24
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\427_struct_var_no_dot.txt
+Output file:  E:\study\curs_project\SE\tests\_results\427_struct_var_no_dot.out
+protocol file: E:\study\curs_project\SE\tests\_results\427_struct_var_no_dot.log
+
+!!! ERROR !!!
+ERROR CODE: 416
+MESSAGE:  Не совпадение типа параметра с тем что указывался при объявлении
+STRING: 8, POSITION: 0
+
+!!! ERROR !!!
+ERROR CODE: 427
+MESSAGE:  Переменная-структура допустима только с оператором '.'
+STRING: 8, POSITION: 0
+

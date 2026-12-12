@@ -1,0 +1,5 @@
+|function integer base() {| declare integer a = 1;| a + 1;| back 0;|}|!!! ERROR !!!
+ERROR CODE: 601
+MESSAGE:  Ошибочный оператор
+STRING: 4, POSITION: 0
+

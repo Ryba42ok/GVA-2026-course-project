@@ -1,0 +1,15 @@
+========================================
+          Work Protocol
+          DATE: 12.12.2026 21:27:25
+========================================
+
+--- Boot parameters ---
+Input file:   E:\study\curs_project\SE\tests\4_semantic\435_recursion.txt
+Output file:  E:\study\curs_project\SE\tests\_results\435_recursion.out
+protocol file: E:\study\curs_project\SE\tests\_results\435_recursion.log
+
+!!! ERROR !!!
+ERROR CODE: 435
+MESSAGE:  GVA-2026 не поддерживает рекурсию
+STRING: 3, POSITION: 0
+
