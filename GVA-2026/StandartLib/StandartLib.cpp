@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <cstring>
 
+
 namespace {
 	const char* safe(const char* s) { return s ? s : ""; }
 
@@ -13,8 +14,19 @@ namespace {
 	}
 }
 
-extern "C" {
+    // максимальная длина string в GVA-2026
+const size_t STR_MAX = 255;
+void strOverflow() {
+	std::cout << "Error: string overflow (max = 255)" << std::endl;
+	std::exit(1);
+}
+void inputErr(const char* msg) { std::cout << msg << std::endl; std::exit(1); }
+bool onlySpacesFrom(const std::string& s, size_t pos) {
+	while (pos < s.size() && std::isspace((unsigned char)s[pos])) pos++;
+	return pos == s.size();
+}
 
+extern "C" {
 
 	const char* __stdcall rt_logInt(int v) { 
 		return heapStr(gva_std::log(v)); 
@@ -46,13 +58,46 @@ extern "C" {
 
 	void __stdcall rt_tellInt(int* p) {
 		std::string s; std::getline(std::cin, s);
-		try { *p = std::stoi(s); }
-		catch (...) { *p = 0; }
+		size_t pos = 0; long long v = 0;
+		try 
+		{ 
+			v = std::stoll(s, &pos);
+		}
+		catch (const std::out_of_range&) 
+		{ 
+			inputErr("Error: integer overflow on input"); 
+		}
+		catch (...) 
+		{
+			inputErr("Error: input is not an integer number"); 
+		}
+		if (!onlySpacesFrom(s, pos)) 
+			inputErr("Error: input is not an integer number");
+		if (v < INT_MIN || v > INT_MAX) 
+			inputErr("Error: integer overflow on input");
+		*p = (int)v;
 	}
 	void __stdcall rt_tellUns(unsigned int* p) {
-		std::string s; std::getline(std::cin, s);
-		try { *p = (unsigned int)std::stoul(s); }
-		catch (...) { *p = 0; }
+		std::string s; 
+		std::getline(std::cin, s);
+		size_t pos = 0;
+		unsigned long long v = 0;
+		if (s.find('-') != std::string::npos) 
+			inputErr("Error: uns integer overflow on input");
+		try {
+			v = std::stoull(s, &pos); 
+		}
+		catch (const std::out_of_range&) { 
+			inputErr("Error: uns integer overflow on input"); 
+		}
+		catch (...) { 
+			inputErr("Error: input is not an unsigned integer number");
+		}
+		if (!onlySpacesFrom(s, pos))
+			inputErr("Error: input is not an unsigned integer number");
+		if (v > UINT_MAX)
+			inputErr("Error: uns integer overflow on input");
+		*p = (unsigned int)v;
 	}
 	void __stdcall rt_tellCh(int* p) {
 		std::string s; std::getline(std::cin, s);
@@ -60,7 +105,9 @@ extern "C" {
 	}
 	void __stdcall rt_tellStr(char** p) {
 		std::string s; std::getline(std::cin, s);
-		*p = _strdup(s.c_str()); 
+		if (s.size() > STR_MAX)
+			strOverflow();
+		*p = _strdup(s.c_str());
 	}
 
 	const char* __stdcall rt_date(void) { return heapStr(gva_std::date()); }
@@ -74,8 +121,12 @@ extern "C" {
 	unsigned int __stdcall rt_minUns(unsigned int a, unsigned int b) { return gva_std::min(a, b); }
 
 	const char* __stdcall rt_concat(const char* a, const char* b) {
-		return heapStr(std::string(safe(a)) + safe(b));
+		std::string r = std::string(safe(a)) + safe(b);
+		if (r.size() > STR_MAX)
+			strOverflow();
+		return heapStr(r);
 	}
+
 	int __stdcall rt_strcmp(const char* a, const char* b) {
 		return std::strcmp(safe(a), safe(b));
 	}

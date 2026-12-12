@@ -669,18 +669,20 @@ namespace Lexer {
 				strcpy_s(libEntry.id, standartLib[s].name);
 				libEntry.iddatatype = standartLib[s].datatype;
 				libEntry.idtype = IT::STDL;
-				if (standartLib[s].datatype == IT::INT)
+				switch (standartLib[s].datatype)
 				{
+				case IT::INT:
 					libEntry.value.vint = TI_INT_DEFAULT;
-				}
-				else if (standartLib[s].datatype == IT::STR)
-				{
+					break;
+				case IT::STR:
 					libEntry.value.vstr.len = 0;
 					libEntry.value.vstr.str[0] = TI_STR_DEFAULT;
-				}
-				else if (standartLib[s].datatype == IT::VOID)
-				{
+					break;
+				case IT::VOID:
 					libEntry.value.vint = 0;
+					break;
+				default:
+					break;
 				}
 				IT::Add(it, libEntry);
 			}
@@ -712,7 +714,7 @@ namespace Lexer {
 			}
 			//_____________________keyword_________________________
 
-			if (('a' <= in.text[i] && in.text[i] <= 'z')) {
+			if (('a' <= in.text[i] && in.text[i] <= 'z') || ('A' <= in.text[i] && in.text[i] <= 'Z')) {
 				char buf[ID_MAXSIZE + 1];
 				int len = 0;
 				while ((in.size > i && (('a' <= in.text[i] && in.text[i] <= 'z') || 'A' <= in.text[i] && in.text[i] <= 'Z')) || ('0' <= in.text[i] && in.text[i] <= '9')) {
@@ -727,7 +729,7 @@ namespace Lexer {
 				if (check(buf, typeString)) {
 					if (lt.size > 0 && LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
 					{
-						throw ERROR_THROW(126);
+						throw ERROR_THROW_IN(437, line, col);
 					}
 					LT::Entry entr = { LEX_TYPE, line, col };
 					strcpy_s(lastTypeWord, buf);
@@ -738,7 +740,7 @@ namespace Lexer {
 				if (check(buf, typeSymbol)) {
 					if (lt.size > 0 && LT::GetEntry(lt, lt.size - 1).lexema == LEX_UNS)
 					{
-						throw ERROR_THROW(126);
+						throw ERROR_THROW_IN(437, line, col);
 					}
 					LT::Entry entr = { LEX_TYPE, line };
 					strcpy_s(lastTypeWord, buf);
@@ -892,7 +894,7 @@ namespace Lexer {
 					if (prevLex(1) == LEX_UNS) {
 						int si = IT::IsId(it, id);                       // структуры глобальные, без префикса
 						if (si != (int)TI_NULLIDX && it.table[si].idtype == IT::S)
-							throw ERROR_THROW_IN(126, line, col);        // declare uns point p;
+							throw ERROR_THROW_IN(437, line, col);        // declare uns point p;
 					}
 
 					bool isFuncDecl = (lt.size >= 2 && prevLex(2) == LEX_FUNC &&  prevLex(1) == LEX_TYPE) || (lt.size >= 3 && prevLex(3) == LEX_FUNC && prevLex(2) == LEX_UNS && prevLex(1) == LEX_TYPE);
@@ -919,16 +921,11 @@ namespace Lexer {
 
 
 
-					char fullId[ID_MAXSIZE] = { 0 };
+					char fullId[ID_FULL_MAXSIZE] = { 0 };
 					
 					const char* scopeName = currentFunction[0] ? currentFunction : currentStruct;
 					if (isFuncDecl || isStructDecl || scopeName[0] == '\0')
 						strcpy_s(fullId, id);
-					else if (strlen(scopeName) + 1 + strlen(id) >= ID_MAXSIZE) {
-						if (isDecl)
-							throw ERROR_THROW_IN(205, line, col);
-							strcpy_s(fullId, id);                
-					}
 					else {
 						strcpy_s(fullId, scopeName);
 						strcat_s(fullId, "_");
@@ -941,15 +938,13 @@ namespace Lexer {
 					if (isFieldAccess) {
 						IT::Entry& var = it.table[LT::GetEntry(lt, lt.size - 2).idxTI];
 						if (var.iddatatype != IT::STRUCT || var.structType[0] == '\0')
-							throw ERROR_THROW_IN(134, line, col);   // точка не у структуры
-						if (strlen(var.structType) + 1 + strlen(id) >= ID_MAXSIZE)   // FIX-2
-							throw ERROR_THROW_IN(130, line, col);
+							throw ERROR_THROW_IN(429, line, col);
 						strcpy_s(fullId, var.structType);
 						strcat_s(fullId, "_");
 						strcat_s(fullId, id);
 						index = IT::IsId(it, fullId);
 						if (index == TI_NULLIDX) 
-							throw ERROR_THROW_IN(130, line, col);
+							throw ERROR_THROW_IN(436, line, col);
 						LT::Add(lt, LT::Entry{ LEX_ID, line, index });
 						continue;
 					}
@@ -1058,8 +1053,7 @@ namespace Lexer {
 					LT::Add(lt, lEntry);
 				}
 				else {
-					// не ключевое слово и длиннее 5 букв - недопустимый идентификатор
-					throw ERROR_THROW_IN(120, line, col);
+					throw ERROR_THROW_IN(211, line, col);
 				}
 				continue;
 			}
@@ -1113,6 +1107,7 @@ namespace Lexer {
 					IntLitEntry.iddatatype = hasUnsSuffix ? IT::UNSINT : IT::INT;
 					IntLitEntry.idtype = IT::L;
 
+					unsigned long long res = 0;
 					if (isOct)
 					{
 						IntLitEntry.Numsyst = IT::OCT;
@@ -1121,8 +1116,8 @@ namespace Lexer {
 						while (numPart[k] != '\0')
 						{
 							result = result * 8 + (numPart[k] - '0');
-							if (result > 0xFFFFFFFFull)          // больше, чем вмещает даже uns integer
-								throw ERROR_THROW_IN(206, line, col);
+							//if (result > 0xFFFFFFFFull)          // больше, чем вмещает даже uns integer
+							//	throw ERROR_THROW_IN(210, line, col);
 							k++;
 						}
 						IntLitEntry.value.vint = result;
@@ -1130,16 +1125,19 @@ namespace Lexer {
 					else if (isDec)
 					{
 						const char* decSrc = (dPos != 0) ? (numPart + 2) : numPart;
-						unsigned long long res = 0;
+						
 						for (int k = 0; decSrc[k] != '\0'; k++)
 						{
 							res = res * 10 + (decSrc[k] - '0');
-							if (res > 0xFFFFFFFFull)             // больше, чем вмещает даже uns integer
-								throw ERROR_THROW_IN(206, line, col);
+							//if (res > 0xFFFFFFFFull)                         // больше, чем вмещает даже uns integer
+							//	throw ERROR_THROW_IN(210, line, col);
 						}
 						IntLitEntry.Numsyst = IT::DEC;
 						IntLitEntry.value.vint = res;
 					}
+
+					/*if (!hasUnsSuffix && res > 2147483648ull)
+						throw ERROR_THROW_IN(214, line, col);*/
 
 					IT::Add(it, IntLitEntry);
 					int idx = it.size - 1;
@@ -1159,14 +1157,14 @@ namespace Lexer {
 			if (in.text[i] == '\'') {
 				char symLit[4] = { 0 };
 				if (i + 2 >= in.size)
-					throw ERROR_THROW_IN(127, line, col);
+					throw ERROR_THROW_IN(213, line, col);
 				symLit[0] = in.text[i];
 				symLit[1] = in.text[i + 1];
 				symLit[2] = in.text[i + 2];
 				symLit[3] = '\0';
 
 				if (!check(symLit, typeSymbLiteral))
-					throw ERROR_THROW_IN(127, line, col);
+					throw ERROR_THROW_IN(213, line, col);
 
 				IT::Entry e;
 				e.idxfirstLE = lt.size;
@@ -1197,7 +1195,7 @@ namespace Lexer {
 					if (in.text[i] == '|') 
 						break;                       
 					if (len >= TI_STR_MAXSIZE + 2)
-						throw ERROR_THROW_IN(122, line, col);            
+						throw ERROR_THROW_IN(207, line, col);            
 					char c = in.text[i++];
 					stringLit[len++] = c;
 					col++;
@@ -1209,7 +1207,7 @@ namespace Lexer {
 				}
 
 				if (!closed) 
-					throw ERROR_THROW_IN(121, line, col);
+					throw ERROR_THROW_IN(212, line, col);
 				stringLit[len] = '\0';
 
 				if (check(stringLit, typeStringLiteral))
@@ -1325,7 +1323,7 @@ namespace Lexer {
 			}
 			if (check(code, typeMinus)) {
 				if (lt.size > 0 && lt.table[lt.size - 1].lexema == LEX_MINUS)
-					throw ERROR_THROW_IN(116, line, col);
+					throw ERROR_THROW_IN(613, line, col);
 				LT::Entry entr = { LEX_MINUS, line };
 				LT::Add(lt, entr);
 				i++;
@@ -1416,8 +1414,7 @@ namespace Lexer {
 				continue;
 			}
 
-			// сюда дошли символ не подошёл ни под одно правило
-			throw ERROR_THROW_IN(124, line, col);
+			throw ERROR_THROW_IN(204, line, col);
 		}
 		return Lexer::LEX(lt, it);
 	}

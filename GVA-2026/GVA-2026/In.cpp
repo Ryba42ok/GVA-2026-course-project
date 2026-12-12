@@ -26,7 +26,9 @@ namespace In
 
         int line = 1, col = 0;
         char ch;
-        bool isStrLitBr = false;
+        
+        unsigned char litQuote = 0;
+        int litLine = 0, litCol = 0;  
 
         while (ifs.get(ch))
         {
@@ -55,24 +57,34 @@ namespace In
                     col++;
             } break;
             case IN::T: {
-                if (buf == '\t' && !isStrLitBr)  
-                    buf = ' ';
-                if (buf == '\"' && !isStrLitBr)
-                    isStrLitBr = true;
-                else if (buf == '\"' && isStrLitBr)
-                    isStrLitBr = false;
-
-                if (((in.size != 0 && in.text[in.size - 1] == ' ' && buf == ' ') || (buf == ' ' && in.size == 0)) && !isStrLitBr)
+                if (litQuote == 0)
                 {
-                    in.ignor++;
-                    continue;
+                    if (buf == '\t')
+                        buf = ' ';
+                    if (buf == ' ' && (in.size == 0 || in.text[in.size - 1] == ' '))
+                    {
+                        in.ignor++;
+                        continue;
+                    }
+                    if (buf == '$')
+                    {
+                        while (ifs.get(ch) && ch != '\n');
+                        put('|');
+                        line++; 
+                        col = 0;
+                        continue;
+                    }
+                    if (buf == '\"' || buf == '\'')
+                    {
+                        litQuote = buf;
+                        litLine = line;
+                        litCol = col;
+                    }
                 }
-
-                if (buf == '$' && !isStrLitBr) {
-                    while (ifs.get(ch) && ch != '\n');
-                    put('|');
-                    line++; col = 0;
-                    continue;
+                else
+                {
+                    if (buf == litQuote)
+                        litQuote = 0;
                 }
 
                 put(buf);
@@ -96,7 +108,10 @@ namespace In
             } break;
 
             }
+
         }
+        if (litQuote != 0)
+            throw ERROR_THROW_IN(litQuote == '\"' ? 212 : 213, litLine, litCol);
         in.lines = line;
         in.text[in.size] = '\0';
         ifs.close();

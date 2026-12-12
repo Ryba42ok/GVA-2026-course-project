@@ -215,12 +215,15 @@ namespace GRB {
 				Rule::Chain(5, TS('i'), NS('Q'), NS('A'), TS(';'), NS('N'))
 			),
 			Rule(NS('E'), 602,
-				18,
+				20,
 				Rule::Chain(2, TS('~'), NS('E')),         
 				Rule::Chain(3, TS('~'), NS('E'), NS('M')),
 
 				Rule::Chain(2, TS('-'), NS('E')),         
 				Rule::Chain(3, TS('-'), NS('E'), NS('M')),
+
+				Rule::Chain(2, TS('+'), NS('E')),
+				Rule::Chain(3, TS('+'), NS('E'), NS('M')),
 
 				Rule::Chain(2, TS('y'), NS('E')),         
 				Rule::Chain(3, TS('y'), NS('E'), NS('M')),
@@ -294,8 +297,7 @@ namespace GRB {
 			
 			
 			Rule(NS('A'), 605,
-				2,
-				Rule::Chain(2, NS('M'), NS('E')),
+				1,
 				Rule::Chain(2, TS('='), NS('E'))
 			),
 			Rule(NS('F'), 606,

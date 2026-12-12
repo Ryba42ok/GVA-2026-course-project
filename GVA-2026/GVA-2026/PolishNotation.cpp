@@ -224,8 +224,9 @@ namespace PolNot {
 			case LEX_CYCLE:
 			{
 				int b = i;
-				while (b < lt.size && LT::GetEntry(lt, b).lexema != LEX_LEFTBRACE) b++;
-				int close = b - 1;                    // ')' заголовка
+				while (b < lt.size && LT::GetEntry(lt, b).lexema != LEX_LEFTBRACE) 
+					b++;
+				int close = b - 1;                    
 				int c1 = -1, c2 = -1, depth = 0;
 				for (int k = i + 2; k < close; k++) {
 					char l = LT::GetEntry(lt, k).lexema;
@@ -240,9 +241,14 @@ namespace PolNot {
 						int eq = -1, d = 0;
 						for (int k = a; k < bnd; k++) {
 							char l = LT::GetEntry(lt, k).lexema;
-							if (l == LEX_LEFTHESIS) d++;
-							else if (l == LEX_RIGHTHESIS) d--;
-							else if (l == LEX_EQUALS && d == 0) { eq = k; break; }
+							if (l == LEX_LEFTHESIS) 
+								d++;
+							else if (l == LEX_RIGHTHESIS) 
+								d--;
+							else if (l == LEX_EQUALS && d == 0) { 
+								eq = k;
+								break; 
+							}
 						}
 						if (eq >= 0)
 							PolishNotation(eq + 1, lt, it, '\0', bnd);
@@ -256,15 +262,20 @@ namespace PolNot {
 			}
 			case LEX_ID:
 			{
-				if (i + 1 >= lt.size || LT::GetEntry(lt, i + 1).lexema != LEX_LEFTHESIS) break;
+				if (i + 1 >= lt.size || LT::GetEntry(lt, i + 1).lexema != LEX_LEFTHESIS) 
+					break;
 				char prev = i > 0 ? LT::GetEntry(lt, i - 1).lexema : '\0';
-				if (prev != LEX_SEMICOLON && prev != LEX_LEFTBRACE && prev != LEX_BRACELET) break;
+				if (prev != LEX_SEMICOLON && prev != LEX_LEFTBRACE && prev != LEX_BRACELET) 
+					break;
 				int idx = lt.table[i].idxTI;
-				if (idx == TI_NULLIDX) break;
+				if (idx == TI_NULLIDX) 
+					break;
 				const char* nm = it.table[idx].id;
-				if (strcmp(nm, "tell") == 0 || strcmp(nm, "swap") == 0) break;
+				if (strcmp(nm, "tell") == 0 || strcmp(nm, "swap") == 0) 
+					break;
 				int end = i;
-				while (end < lt.size && LT::GetEntry(lt, end).lexema != LEX_SEMICOLON) end++;
+				while (end < lt.size && LT::GetEntry(lt, end).lexema != LEX_SEMICOLON) 
+					end++;
 				PolishNotation(i, lt, it, '\0', end);
 				i = end;
 				break;

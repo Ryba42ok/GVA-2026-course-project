@@ -73,7 +73,7 @@ namespace Log {
         if (log.stream == nullptr || !log.stream->is_open())
             throw ERROR_THROW(112);
 
-        // ѕолучение текущей даты и времени
+       
         time_t now = time(nullptr);
         struct tm timeinfo;
         localtime_s(&timeinfo, &now);
@@ -104,7 +104,6 @@ namespace Log {
         wcstombs_s(&converted, out, PARM_MAX_SIZE, parm.out, _TRUNCATE);
         wcstombs_s(&converted, logfile, PARM_MAX_SIZE, parm.log, _TRUNCATE);
 
-        // ¬ывод в протокол
         (*log.stream) << "--- Boot parameters ---" << std::endl;
         (*log.stream) << "Input file:   " << in << std::endl;
         (*log.stream) << "Output file:  " << out << std::endl;
@@ -153,7 +152,6 @@ namespace Log {
         }
         else
         {
-            // ≈сли протокол не открыт - выводим на консоль
             std::cout << "!!! ERROR !!!" << std::endl;
             std::cout << "ERROR CODE: " << error.id << std::endl;
             std::cout << "MESSAGE:  " << error.message << std::endl;
@@ -217,48 +215,62 @@ namespace Log {
 
             *log.stream << i << ": ";
 
-            if (e.idtype == IT::L)
+            switch (e.idtype)
             {
-                if (e.iddatatype == IT::INT)
+            case IT::L:
+            {
+                switch (e.iddatatype)
                 {
+                case IT::INT:
                     *log.stream << "числовой литерал " << e.value.vint;
-                    if (e.Numsyst == IT::DEC)
+                    switch (e.Numsyst)
                     {
+                    case IT::DEC:
                         *log.stream << " дес€тичный";
-                    }
-                    else if (e.Numsyst == IT::OCT)
-                    {
+                        break;
+                    case IT::OCT:
                         *log.stream << " восьмеричный";
+                        break;
+                    default:
+                        break;
                     }
-                }
-                else if (e.iddatatype == IT::STR)
-                {
+                    break;
+
+                case IT::STR:
                     *log.stream << "строковой литерал ";
                     for (int k = 0; k < e.value.vstr.len; k++)
                     {
                         *log.stream << e.value.vstr.str[k];
                     }
-                }
-                else if (e.iddatatype == IT::CH)
-                {
+                    break;
+
+                case IT::CH:
                     *log.stream << "символьный литерал '";
-                        *log.stream << (unsigned char)e.value.vint << "\'";
-                    
-                }
-                else if (e.iddatatype == IT::UNSINT)
-                {
+                    *log.stream << (unsigned char)e.value.vint << "\'";
+                    break;
+
+                case IT::UNSINT:
                     *log.stream << "безнаковый числовой литерал " << e.value.vint;
-                    if (e.Numsyst == IT::DEC)
+                    switch (e.Numsyst)
                     {
+                    case IT::DEC:
                         *log.stream << " дес€тичный";
-                    }
-                    else if (e.Numsyst == IT::OCT)
-                    {
+                        break;
+                    case IT::OCT:
                         *log.stream << " восьмеричный";
+                        break;
+                    default:
+                        break;
                     }
+                    break;
+
+                default:
+                    break;
                 }
+                break;
             }
-            else
+
+            default:
             {
                 *log.stream << "идентификатор ";
                 for (int k = 0; k < ID_MAXSIZE && e.id[k] != '\0'; k++)
@@ -266,43 +278,50 @@ namespace Log {
                     *log.stream << e.id[k];
                 }
 
-                if (e.idtype == IT::F) {
+                switch (e.idtype)
+                {
+                case IT::F:
                     *log.stream << " функци€ ";
-                }
-                else if (e.idtype == IT::V) {
+                    break;
+                case IT::V:
                     *log.stream << " переменна€ ";
-                }
-                else if (e.idtype == IT::P) {
+                    break;
+                case IT::P:
                     *log.stream << " параметр ";
-                }
-                else if (e.idtype == IT::STDL) {
+                    break;
+                case IT::STDL:
                     *log.stream << " стандартна€ ";
-                }
-                else if (e.idtype == IT::S) {
+                    break;
+                case IT::S:
                     *log.stream << " структура ";
-                }
-                else if (e.idtype == IT::FIELD) {
+                    break;
+                case IT::FIELD:
                     *log.stream << " поле структуры ";
+                    break;
+                default:
+                    break;
                 }
-                
 
-
-                if (e.iddatatype == IT::INT) {
+                switch (e.iddatatype)
+                {
+                case IT::INT:
                     *log.stream << " целый ";
-                }
-                else if (e.iddatatype == IT::STR) {
+                    break;
+                case IT::STR:
                     *log.stream << " строка ";
-                }
-                else if (e.iddatatype == IT::UNSINT) {
+                    break;
+                case IT::UNSINT:
                     *log.stream << " беззнаковый целый ";
-                }
-                else if (e.iddatatype == IT::STRUCT) {
-                    // дл€ структурной переменной и самой структуры
+                    break;
+                case IT::STRUCT:
                     if (e.idtype != IT::S && e.structType[0] != '\0')
                         *log.stream << " типа " << e.structType << " ";
+                    break;
+                default:
+                    break;
                 }
-                
-
+                break;
+            }
             }
 
             *log.stream << " (первое вхождение в “Ћ: индекс " << e.idxfirstLE << ")" << std::endl;

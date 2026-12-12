@@ -41,6 +41,7 @@ bool checkNumberBounds(IT::Entry& e, int line, bool isNegative, Log::LOG log) {
 	else if (e.iddatatype == IT::CH) 
 	{ 
 		if (isNegative) {
+			Log::WriteError(log, Error::getterrorin(425, line, 0));
 			return false; 
 		} 
 	}
@@ -87,6 +88,7 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 	std::map<std::string, FuncSignature> funcSignatures;
 
 	std::string currentFuncName;
+	std::string currentFuncKey;
 
 	LT::LexTable& lt = tables.lt;
 	IT::IdTable& it = tables.it;
@@ -117,8 +119,8 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 		{
 		case LEX_BASE:
 		{
-			
 			baseCount++;
+			currentFuncKey.clear();
 			if (baseCount > 1)
 			{
 				Log::WriteError(log, Error::getterrorin(402, lt.table[i].sn, 0));
@@ -197,6 +199,7 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 			int idIndx = i + 2;
 			IT::IDDATATYPE funcType = IT::IDDATATYPE::INT;
 
+
 			if (i + 1 < lt.size && lt.table[i + 1].lexema == LEX_UNS)
 				idIndx = i + 3;
 
@@ -225,6 +228,7 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 
 			inFunction = true;
 			currentFuncType = funcType;
+			currentFuncKey = funcKey;
 
 			FuncSignature paramTypes;
 			int p = idIndx + 1;
@@ -302,6 +306,7 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 					currentFuncName.clear();
 					funcParams.clear();
 					scopes.clear();
+					currentFuncKey.clear();
 				}
 			}
 			break;
@@ -480,8 +485,10 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 						int callDepth = 1;
 						while (k < lt.size && callDepth > 0)
 						{
-							if (lt.table[k].lexema == LEX_LEFTHESIS) callDepth++;
-							else if (lt.table[k].lexema == LEX_RIGHTHESIS) callDepth--;
+							if (lt.table[k].lexema == LEX_LEFTHESIS) 
+								callDepth++;
+							else if (lt.table[k].lexema == LEX_RIGHTHESIS) 
+								callDepth--;
 							k++;
 						}
 						k--;
@@ -596,6 +603,11 @@ bool SemanticCheck(Lexer::LEX& tables, Log::LOG log)
 			{
 				if (!declaredFuncs.count(rawId) && it.table[lt.table[i].idxTI].idtype != IT::STDL) {
 					Log::WriteError(log, Error::getterrorin(406, lt.table[i].sn, 0));
+					isValid = false;
+				}
+				if (inFunction && braceDepth > 0 && !currentFuncKey.empty() && rawId == currentFuncKey)
+				{
+					Log::WriteError(log, Error::getterrorin(435, lt.table[i].sn, 0));
 					isValid = false;
 				}
 

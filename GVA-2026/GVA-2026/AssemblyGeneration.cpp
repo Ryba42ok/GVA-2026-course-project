@@ -197,7 +197,10 @@ namespace Generation {
 			return nullptr;
 		}
 		
-		
+		std::string ovf(bool uns) {
+			std::string s = std::to_string(nextId());
+			return std::string(uns ? "jnc" : "jno") + " ovf_ok_" + s + "\ncall overflow_err\novf_ok_" + s + ":\n";
+		}
 		
 		DT genRPN(const std::vector<Tok>& rpn) {
 			std::vector<DT> ts;      
@@ -302,17 +305,19 @@ namespace Generation {
 								res = DT::STR;
 							}
 							else 
-								emit("add eax, ebx\npush eax");
+								emit("add eax, ebx\n" + ovf(uns) + "push eax");
 							break;
 						case '-': 
-							emit("sub eax, ebx\npush eax"); 
+							emit("sub eax, ebx\n" + ovf(uns) + "push eax");
 							break;
 						case '*': 
-							emit("imul eax, ebx\npush eax"); 
+							emit(std::string(uns ? "mul ebx\n" : "imul eax, ebx\n") + ovf(uns) + "push eax");
 							break;
 						case '/': {
 							std::string s = std::to_string(nextId());
 							emit("test ebx, ebx\njnz dz_ok_" + s + "\ncall divzero_err\ndz_ok_" + s + ":");
+							if (!uns)
+								emit("cmp ebx, -1\njne dv_ok_" + s + "\ncmp eax, 80000000h\njne dv_ok_" + s + "\ncall overflow_err\ndv_ok_" + s + ":");
 							if (uns)
 								emit("xor edx, edx\ndiv ebx\npush eax");
 							else    
@@ -325,7 +330,7 @@ namespace Generation {
 							emit("mov ecx, ebx\nmov ebx, eax\nmov eax, 1");
 							emit("pw_" + s + ":");
 							emit(std::string("cmp ecx, 0\n") + (b == DT::UNS ? "jbe" : "jle") + " pwe_" + s);
-							emit("imul eax, ebx\ndec ecx\njmp pw_" + s);
+							emit(std::string(uns ? "mul ebx\n" : "imul eax, ebx\n") + ovf(uns) + "dec ecx\njmp pw_" + s);
 							emit("pwe_" + s + ":");
 							emit("push eax");
 							break;
@@ -684,7 +689,14 @@ namespace Generation {
 			"\tcall rt_logLineStr\n"
 			"\tpush 1\n"
 			"\tcall ExitProcess\n"
-			"divzero_err ENDP\n\n";
+			"divzero_err ENDP\n\n"
+			"overflow_err PROC\n"
+			"\tpush offset _overflow\n"
+			"\tcall rt_logLineStr\n"
+			"\tpush 1\n"
+			"\tcall ExitProcess\n"
+			"overflow_err ENDP\n\n";;
+
 
 		const std::string repHandler =
 			"repcnt_err PROC\n"
@@ -751,6 +763,7 @@ namespace Generation {
 		out << "\n.stack 4096\n\n" << structDefs.str()
 			<< ".const\n\t_empty byte 0\n\t_divzero byte \"Error: division by zero\", 0\n"
 			<< "\t_repneg byte \"Error: repeat count must be positive\", 0\n"
+			<< "\t_overflow byte \"Error: integer overflow\", 0\n"
 			<< consts.str();
 
 		out << "\n.data\n" << datas.str();

@@ -31,108 +31,51 @@ rt_tellCh PROTO :DWORD
 
 .stack 4096
 
-s_student STRUCT
-	m_name dword ?
-	m_age dword ?
-	m_score dword ?
-	m_grade dword ?
-s_student ENDS
+s_point STRUCT
+	m_x dword ?
+	m_y dword ?
+s_point ENDS
 
 .const
 	_empty byte 0
 	_divzero byte "Error: division by zero", 0
 	_repneg byte "Error: repeat count must be positive", 0
-	_lit16 byte "GVA-2026", 0
-	_lit40 byte "Привет, ", 0
-	_lit41 byte "!", 0
-	_lit51 byte "=== Контрольный пример GVA-2026 ===", 0
-	_lit65 byte 0
-	_lit68 byte "dec = ", 0
-	_lit69 byte "0d100 = ", 0
-	_lit70 byte "0o17 = ", 0
-	_lit71 byte "uns = ", 0
-	_lit72 byte "0o777u = ", 0
-	_lit73 byte "neg = ", 0
-	_lit74 byte "symbol = ", 0
-	_lit79 byte "a + b = ", 0
-	_lit80 byte "a - b = ", 0
-	_lit81 byte "a * b = ", 0
-	_lit82 byte "a / b = ", 0
-	_lit83 byte "2 ^^ 10 = ", 0
-	_lit86 byte "a & b = ", 0
-	_lit87 byte "a or b = ", 0
-	_lit88 byte "a xor b = ", 0
-	_lit89 byte "~a = ", 0
-	_lit90 byte "-(a+b)*2 = ", 0
-	_lit92 byte "приоритеты: ", 0
-	_lit100 byte "Hello", 0
-	_lit102 byte ", ", 0
-	_lit103 byte "World", 0
-	_lit104 byte "GVA", 0
-	_lit106 byte "Vova", 0
-	_lit110 byte "student: ", 0
-	_lit111 byte "age + 1 = ", 0
-	_lit113 byte "score = ", 0
-	_lit114 byte "grade = ", 0
-	_lit115 byte "sum(3, 4) = ", 0
-	_lit118 byte "fact(6) = ", 0
-	_lit120 byte "sum(fact(3), sum(1, 2)) = ", 0
-	_lit124 byte "a > b", 0
-	_lit125 byte "a < b", 0
-	_lit126 byte "a >= b", 0
-	_lit129 byte "a == 17 and b != 0", 0
-	_lit132 byte "a <= 0 or b >= 5", 0
-	_lit133 byte "not a == b", 0
-	_lit136 byte "'a' < 'b'", 0
-	_lit144 byte "cycle: 1+..+10 = ", 0
-	_lit149 byte "until: gcounter = ", 0
-	_lit154 byte "repeat: cnt = ", 0
-	_lit157 byte 0
-	_lit158 byte "max(a, b) = ", 0
-	_lit159 byte "min(a, b) = ", 0
-	_lit163 byte "swap: x = ", 0
-	_lit164 byte ", y = ", 0
-	_lit165 byte "date: ", 0
-	_lit166 byte "time: ", 0
-	_lit169 byte "Введите число: ", 0
-	_lit170 byte "userNum * 2 = ", 0
+	_overflow byte "Error: integer overflow", 0
+	_lit21 byte "Привет, ", 0
+	_lit22 byte "!", 0
+	_lit39 byte "GVA", 0
+	_lit40 byte "oct = ", 0
+	_lit41 byte "big = ", 0
+	_lit42 byte "ch = ", 0
+	_lit43 byte "p.y = ", 0
+	_lit44 byte "2 ^^ 5 = ", 0
+	_lit47 byte "12 & 10 = ", 0
+	_lit50 byte "grade = ", 0
+	_lit53 byte "x < y", 0
+	_lit54 byte "x >= y", 0
+	_lit60 byte "cycle: ", 0
+	_lit65 byte "until: ", 0
+	_lit67 byte 0
+	_lit68 byte "max = ", 0
+	_lit69 byte "min = ", 0
+	_lit71 byte "Введите целое число", 0
+	_lit72 byte "Удвоенный результат: ", 0
+	_lit74 byte "Дата завершения: ", 0
+	_lit75 byte " Время завершения: ", 0
 
 .data
-	v_gcounter dword 0
-	v_gtitle dword offset _empty
-	v_glimit dword 0
+	v_Total dword 0
 	v_gmark dword 0
-	v_sum_r dword 0
-	v_fact_r dword 0
-	v_square_u dword 0
 	v_hello_s dword offset _empty
-	v_mark_c dword 0
-	v_variable dword 0
-	v_dec dword 0
-	v_dlit dword 0
+	v_grade_c dword 0
 	v_oct dword 0
-	v_ulit dword 0
-	v_uoct dword 0
-	v_neg dword 0
-	v_empty dword offset _empty
+	v_big dword 0
 	v_ch dword 0
-	v_a dword 0
-	v_b dword 0
-	v_first dword offset _empty
-	v_full dword offset _empty
-	v_st s_student <offset _empty, 0, 0, 0>
+	v_p s_point <0, 0>
 	v_i dword 0
-	v_total dword 0
 	v_k dword 0
-	v_cnt dword 0
-	v_x dword 0
-	v_y dword 0
-	v_userNum dword 0
-	v_maxValue dword 0
-	v_maxValue2 dword 0
-	repcnt_2 dword 0
-	repcnt_15 dword 0
-	repcnt_16 dword 0
+	v_userVal dword 0
+	repcnt_11 dword 0
 
 .code
 divzero_err PROC
@@ -141,6 +84,13 @@ divzero_err PROC
 	push 1
 	call ExitProcess
 divzero_err ENDP
+
+overflow_err PROC
+	push offset _overflow
+	call rt_logLineStr
+	push 1
+	call ExitProcess
+overflow_err ENDP
 
 repcnt_err PROC
 	push offset _repneg
@@ -156,90 +106,16 @@ repcnt_err ENDP
 	pop ebx
 	pop eax
 	add eax, ebx
+	jno ovf_ok_1
+	call overflow_err
+ovf_ok_1:
 	push eax
-	pop eax
-	mov v_sum_r, eax
-	push v_sum_r
 	pop eax
 	ret
 	f_sum ENDP
-	; ======== fact ========
-	f_fact PROC USES ebx, p_fact_n:DWORD
-	push 1
-	pop eax
-	mov v_fact_r, eax
-	push p_fact_n
-	push 1
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	setg al
-	movzx eax, al
-	push eax
-	pop eax
-	test eax, eax
-	jz else_1
-	push p_fact_n
-	push p_fact_n
-	push 1
-	pop ebx
-	pop eax
-	sub eax, ebx
-	push eax
-	call f_fact
-	push eax
-	pop ebx
-	pop eax
-	imul eax, ebx
-	push eax
-	pop eax
-	mov v_fact_r, eax
-else_1:
-	push v_fact_r
-	pop eax
-	ret
-	f_fact ENDP
-	; ======== square ========
-	f_square PROC USES ebx, p_square_v:DWORD
-	push 0
-	pop eax
-	mov v_square_u, eax
-	push 0
-	pop eax
-	mov v_square_u, eax
-	push p_square_v
-	pop eax
-	cmp eax, 0
-	jg rep_ok_2
-	call repcnt_err
-rep_ok_2:
-	mov repcnt_2, eax
-rep_2:
-	cmp repcnt_2, 0
-	jle endrep_2
-	push v_square_u
-	push 1
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
-	pop eax
-	mov v_square_u, eax
-	dec repcnt_2
-	jmp rep_2
-endrep_2:
-	push v_square_u
-	push v_square_u
-	pop ebx
-	pop eax
-	imul eax, ebx
-	push eax
-	pop eax
-	ret
-	f_square ENDP
 	; ======== hello ========
 	f_hello PROC USES ebx, p_hello_who:DWORD
-	push offset _lit40
+	push offset _lit21
 	push p_hello_who
 	pop ebx
 	pop eax
@@ -247,7 +123,7 @@ endrep_2:
 	push eax
 	call rt_concat
 	push eax
-	push offset _lit41
+	push offset _lit22
 	pop ebx
 	pop eax
 	push ebx
@@ -260,12 +136,12 @@ endrep_2:
 	pop eax
 	ret
 	f_hello ENDP
-	; ======== mark ========
-	f_mark PROC USES ebx, p_mark_points:DWORD
-	push 70
+	; ======== grade ========
+	f_grade PROC USES ebx, p_grade_points:DWORD
+	push 66
 	pop eax
-	mov v_mark_c, eax
-	push p_mark_points
+	mov v_grade_c, eax
+	push p_grade_points
 	push 90
 	pop ebx
 	pop eax
@@ -275,20 +151,15 @@ endrep_2:
 	push eax
 	pop eax
 	test eax, eax
-	jz else_3
+	jz else_2
 	push 65
 	pop eax
-	mov v_mark_c, eax
-	jmp endif_3
-else_3:
-	push 66
-	pop eax
-	mov v_mark_c, eax
-endif_3:
-	push v_mark_c
+	mov v_grade_c, eax
+else_2:
+	push v_grade_c
 	pop eax
 	ret
-	f_mark ENDP
+	f_grade ENDP
 	; ======== main ========
 	main PROC C USES ebx
 	push 1251
@@ -297,360 +168,94 @@ endif_3:
 	call SetConsoleCP
 		push 0
 	pop eax
-	mov v_gcounter, eax
-	push offset _lit16
-	pop eax
-	mov v_gtitle, eax
-	push 100
-	pop eax
-	mov v_glimit, eax
+	mov v_Total, eax
 	push 42
 	pop eax
 	mov v_gmark, eax
-	push 1
-	pop eax
-	mov v_variable, eax
 
-	push offset _lit51
-	call rt_logLineStr
-	push v_gtitle
-	call rt_logLineStr
-	push 255
-	pop eax
-	mov v_dec, eax
-	push 100
-	pop eax
-	mov v_dlit, eax
 	push 15
 	pop eax
 	mov v_oct, eax
-	push 4000000000
+	push 4294967295
 	pop eax
-	mov v_ulit, eax
-	push 511
-	pop eax
-	mov v_uoct, eax
-	push 42
-	pop eax
-	neg eax
-	push eax
-	pop eax
-	mov v_neg, eax
-	push offset _lit65
-	pop eax
-	mov v_empty, eax
-	push 103
+	mov v_big, eax
+	push 124
 	pop eax
 	mov v_ch, eax
-	push offset _lit68
-	call rt_logStr
-	push v_dec
-	call rt_logLineInt
-	push offset _lit69
-	call rt_logStr
-	push v_dlit
-	call rt_logLineInt
-	push offset _lit70
+	push 2
+	push 3
+	call f_sum
+	push eax
+	pop eax
+	mov v_p.m_x, eax
+	push 20
+	pop eax
+	mov v_p.m_y, eax
+	push offset _lit39
+	call f_hello
+	push eax
+	call rt_logLineStr
+	push offset _lit40
 	call rt_logStr
 	push v_oct
 	call rt_logLineInt
-	push offset _lit71
+	push offset _lit41
 	call rt_logStr
-	push v_ulit
+	push v_big
 	call rt_logLineUns
-	push offset _lit72
-	call rt_logStr
-	push v_uoct
-	call rt_logLineUns
-	push offset _lit73
-	call rt_logStr
-	push v_neg
-	call rt_logLineInt
-	push offset _lit74
+	push offset _lit42
 	call rt_logStr
 	push v_ch
 	call rt_logLineCh
-	push v_empty
-	call rt_logLineStr
-	push 17
-	pop eax
-	mov v_a, eax
-	push 5
-	pop eax
-	mov v_b, eax
-	push offset _lit79
+	push offset _lit43
 	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
+	push v_p.m_y
 	call rt_logLineInt
-	push offset _lit80
-	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	sub eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit81
-	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	imul eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit82
-	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	test ebx, ebx
-	jnz dz_ok_4
-	call divzero_err
-dz_ok_4:
-	cdq
-	idiv ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit83
+	push offset _lit44
 	call rt_logStr
 	push 2
-	push 10
+	push 5
 	pop ebx
 	pop eax
 	mov ecx, ebx
 	mov ebx, eax
 	mov eax, 1
-pw_5:
+pw_3:
 	cmp ecx, 0
-	jle pwe_5
+	jle pwe_3
 	imul eax, ebx
+	jno ovf_ok_4
+	call overflow_err
+ovf_ok_4:
 	dec ecx
-	jmp pw_5
-pwe_5:
+	jmp pw_3
+pwe_3:
 	push eax
 	call rt_logLineInt
-	push offset _lit86
+	push offset _lit47
 	call rt_logStr
-	push v_a
-	push v_b
+	push 12
+	push 10
 	pop ebx
 	pop eax
 	and eax, ebx
 	push eax
 	call rt_logLineInt
-	push offset _lit87
+	push offset _lit50
 	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	or eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit88
-	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	xor eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit89
-	call rt_logStr
-	push v_a
-	pop eax
-	not eax
-	push eax
-	call rt_logLineInt
-	push offset _lit90
-	call rt_logStr
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
-	pop eax
-	neg eax
-	push eax
-	push 2
-	pop ebx
-	pop eax
-	imul eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit92
-	call rt_logStr
-	push 2
-	push 3
-	push 4
-	pop ebx
-	pop eax
-	imul eax, ebx
-	push eax
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
-	push 10
-	push 4
-	pop ebx
-	pop eax
-	sub eax, ebx
-	push eax
-	push 2
-	pop ebx
-	pop eax
-	test ebx, ebx
-	jnz dz_ok_6
-	call divzero_err
-dz_ok_6:
-	cdq
-	idiv ebx
-	push eax
-	pop ebx
-	pop eax
-	sub eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit100
-	pop eax
-	mov v_first, eax
-	push v_first
-	push offset _lit102
-	pop ebx
-	pop eax
-	push ebx
-	push eax
-	call rt_concat
-	push eax
-	push offset _lit103
-	pop ebx
-	pop eax
-	push ebx
-	push eax
-	call rt_concat
-	push eax
-	pop eax
-	mov v_full, eax
-	push v_full
-	call rt_logLineStr
-	push offset _lit104
-	call f_hello
-	push eax
-	call rt_logLineStr
-	push offset _lit106
-	pop eax
-	mov v_st.m_name, eax
-	push 20
-	pop eax
-	mov v_st.m_age, eax
-	push 9
-	call f_square
-	push eax
-	pop eax
-	mov v_st.m_score, eax
 	push 95
-	call f_mark
+	call f_grade
 	push eax
-	pop eax
-	mov v_st.m_grade, eax
-	push offset _lit110
-	call rt_logStr
-	push v_st.m_name
-	call rt_logLineStr
-	push offset _lit111
-	call rt_logStr
-	push v_st.m_age
-	push 1
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
-	call rt_logLineInt
-	push offset _lit113
-	call rt_logStr
-	push v_st.m_score
-	call rt_logLineUns
-	push offset _lit114
-	call rt_logStr
-	push v_st.m_grade
 	call rt_logLineCh
-	push offset _lit115
-	call rt_logStr
-	push 3
-	push 4
-	call f_sum
-	push eax
-	call rt_logLineInt
-	push offset _lit118
-	call rt_logStr
-	push 6
-	call f_fact
-	push eax
-	call rt_logLineInt
-	push offset _lit120
-	call rt_logStr
-	push 3
-	call f_fact
-	push eax
-	push 1
-	push 2
-	call f_sum
-	push eax
-	call f_sum
-	push eax
-	call rt_logLineInt
-	push v_a
-	push v_b
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	setg al
-	movzx eax, al
-	push eax
-	pop eax
-	test eax, eax
-	jz else_7
-	push offset _lit124
-	call rt_logLineStr
-else_7:
-	push v_a
-	push v_b
+	push v_p.m_x
+	push v_p.m_y
 	pop ebx
 	pop eax
 	cmp eax, ebx
 	setl al
 	movzx eax, al
 	push eax
-	pop eax
-	test eax, eax
-	jz else_8
-	push offset _lit125
-	call rt_logLineStr
-	jmp endif_8
-else_8:
-	push offset _lit126
-	call rt_logLineStr
-endif_8:
-	push v_a
-	push 17
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	sete al
-	movzx eax, al
-	push eax
-	push v_b
+	push v_p.m_x
 	push 0
 	pop ebx
 	pop eax
@@ -669,86 +274,23 @@ endif_8:
 	push eax
 	pop eax
 	test eax, eax
-	jz else_9
-	push offset _lit129
+	jz else_5
+	push offset _lit53
 	call rt_logLineStr
-else_9:
-	push v_a
-	push 0
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	setle al
-	movzx eax, al
-	push eax
-	push v_b
-	push 5
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	setge al
-	movzx eax, al
-	push eax
-	pop ebx
-	pop eax
-	test eax, eax
-	setnz al
-	test ebx, ebx
-	setnz bl
-	or al, bl
-	movzx eax, al
-	push eax
-	pop eax
-	test eax, eax
-	jz else_10
-	push offset _lit132
+	jmp endif_5
+else_5:
+	push offset _lit54
 	call rt_logLineStr
-else_10:
-	push v_a
-	pop eax
-	test eax, eax
-	setz al
-	movzx eax, al
-	push eax
-	push v_b
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	sete al
-	movzx eax, al
-	push eax
-	pop eax
-	test eax, eax
-	jz else_11
-	push offset _lit133
-	call rt_logLineStr
-else_11:
-	push 97
-	push 98
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	setl al
-	movzx eax, al
-	push eax
-	pop eax
-	test eax, eax
-	jz else_12
-	push offset _lit136
-	call rt_logLineStr
-else_12:
+endif_5:
 	push 0
 	pop eax
 	mov v_i, eax
-	push 0
-	pop eax
-	mov v_total, eax
 	push 1
 	pop eax
 	mov v_i, eax
-cycle_13:
+cycle_6:
 	push v_i
-	push 10
+	push 3
 	pop ebx
 	pop eax
 	cmp eax, ebx
@@ -757,187 +299,142 @@ cycle_13:
 	push eax
 	pop eax
 	test eax, eax
-	jz endcycle_13
-	push v_total
+	jz endcycle_6
+	push v_Total
 	push v_i
 	pop ebx
 	pop eax
 	add eax, ebx
+	jno ovf_ok_8
+	call overflow_err
+ovf_ok_8:
 	push eax
 	pop eax
-	mov v_total, eax
+	mov v_Total, eax
 	push v_i
 	push 1
 	pop ebx
 	pop eax
 	add eax, ebx
+	jno ovf_ok_7
+	call overflow_err
+ovf_ok_7:
 	push eax
 	pop eax
 	mov v_i, eax
-	jmp cycle_13
-endcycle_13:
-	push offset _lit144
+	jmp cycle_6
+endcycle_6:
+	push offset _lit60
 	call rt_logStr
-	push v_total
+	push v_Total
 	call rt_logLineInt
-	push 0
+	push 234
 	pop eax
 	mov v_k, eax
-while_14:
 	push v_k
-	push 5
-	pop ebx
-	pop eax
-	cmp eax, ebx
-	setl al
-	movzx eax, al
-	push eax
-	pop eax
-	test eax, eax
-	jz endwhile_14
-	push v_k
-	push 1
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
-	pop eax
-	mov v_k, eax
-	push v_gcounter
-	push v_k
-	pop ebx
-	pop eax
-	add eax, ebx
-	push eax
-	pop eax
-	mov v_gcounter, eax
-	jmp while_14
-endwhile_14:
-	push offset _lit149
-	call rt_logStr
-	push v_gcounter
 	call rt_logLineInt
-	push 0
-	pop eax
-	mov v_cnt, eax
+while_9:
+	push v_k
 	push 4
-	pop eax
-	cmp eax, 0
-	jg rep_ok_15
-	call repcnt_err
-rep_ok_15:
-	mov repcnt_15, eax
-rep_15:
-	cmp repcnt_15, 0
-	jle endrep_15
-	push v_cnt
-	push 2
 	pop ebx
 	pop eax
-	add eax, ebx
+	cmp eax, ebx
+	setl al
+	movzx eax, al
 	push eax
 	pop eax
-	mov v_cnt, eax
-	dec repcnt_15
-	jmp rep_15
-endrep_15:
-	push offset _lit154
-	call rt_logStr
-	push v_cnt
-	call rt_logLineUns
+	test eax, eax
+	jz endwhile_9
+	push v_k
 	push 1
-	push 2
 	pop ebx
 	pop eax
 	add eax, ebx
+	jno ovf_ok_10
+	call overflow_err
+ovf_ok_10:
 	push eax
 	pop eax
+	mov v_k, eax
+	jmp while_9
+endwhile_9:
+	push offset _lit65
+	call rt_logStr
+	push v_k
+	call rt_logLineInt
+	push 1
+	pop eax
 	cmp eax, 0
-	jg rep_ok_16
+	jg rep_ok_11
 	call repcnt_err
-rep_ok_16:
-	mov repcnt_16, eax
-rep_16:
-	cmp repcnt_16, 0
-	jle endrep_16
+rep_ok_11:
+	mov repcnt_11, eax
+rep_11:
+	cmp repcnt_11, 0
+	jle endrep_11
 	push v_gmark
 	call rt_logCh
-	dec repcnt_16
-	jmp rep_16
-endrep_16:
-	push offset _lit157
+	dec repcnt_11
+	jmp rep_11
+endrep_11:
+	push offset _lit67
 	call rt_logLineStr
-	push offset _lit158
+	push offset _lit68
 	call rt_logStr
-	push v_a
-	push v_b
+	push v_p.m_x
+	push v_p.m_y
 	call rt_maxInt
 	push eax
 	call rt_logLineInt
-	push offset _lit159
+	push offset _lit69
 	call rt_logStr
-	push v_a
-	push v_b
+	push v_p.m_x
+	push v_p.m_y
 	call rt_minInt
 	push eax
 	call rt_logLineInt
-	push 10
-	pop eax
-	mov v_x, eax
-	push v_glimit
-	pop eax
-	mov v_y, eax
-	push offset v_x
-	push offset v_y
-	call rt_swap
-	push offset _lit163
-	call rt_logStr
-	push v_x
-	call rt_logUns
-	push offset _lit164
-	call rt_logStr
-	push v_y
-	call rt_logLineUns
-	push offset _lit165
-	call rt_logStr
-	call rt_date
-	push eax
+	push offset _lit71
 	call rt_logLineStr
-	push offset _lit166
-	call rt_logStr
-	call rt_time
-	push eax
-	call rt_logLineStr
-	push 0
-	pop eax
-	mov v_userNum, eax
-	push offset _lit169
-	call rt_logStr
-	lea eax, v_userNum
+	lea eax, v_userVal
 	push eax
 	call rt_tellInt
-	push offset _lit170
-	call rt_logStr
-	push v_userNum
+	push offset _lit72
+	call rt_logLineStr
+	push v_userVal
 	push 2
 	pop ebx
 	pop eax
 	imul eax, ebx
+	jno ovf_ok_12
+	call overflow_err
+ovf_ok_12:
 	push eax
 	call rt_logLineInt
-	push 2000000000
-	pop eax
-	mov v_maxValue, eax
-	push 2147483647
-	pop eax
-	mov v_maxValue2, eax
-	push 1
-	push v_maxValue2
+	push offset _lit74
+	call rt_date
+	push eax
 	pop ebx
 	pop eax
-	add eax, ebx
+	push ebx
 	push eax
-	call rt_logLineInt
+	call rt_concat
+	push eax
+	push offset _lit75
+	pop ebx
+	pop eax
+	push ebx
+	push eax
+	call rt_concat
+	push eax
+	call rt_time
+	push eax
+	pop ebx
+	pop eax
+	push ebx
+	push eax
+	call rt_concat
+	push eax
+	call rt_logLineStr
 	push 0
 	pop eax
 	ret

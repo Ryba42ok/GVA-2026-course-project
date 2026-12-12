@@ -1,6 +1,7 @@
 #pragma once
 
 #define ID_MAXSIZE      16           // максимальное количество символов в идентификаторе
+#define ID_FULL_MAXSIZE  (ID_MAXSIZE * 2)
 #define TI_MAXSIZE      4096        // максимальное количество строк в таблице идентификаторов
 #define TI_INT_DEFAULT  0x00000000  // значение по умолчанию для типа integer
 #define TI_STR_DEFAULT  0x00        // значение по умолчанию для типа string
@@ -16,7 +17,7 @@ namespace IT      // таблица идентификаторов
     struct Entry                             // строка таблицы идентификаторов
     {
         int    idxfirstLE;                   // индекс первой строки в таблице лексем
-        char   id[ID_MAXSIZE];                    // идентификатор (автоматически усекается до ID_MAXSIZE)
+        char   id[ID_FULL_MAXSIZE];                    // идентификатор (автоматически усекается до ID_MAXSIZE)
         char structType[ID_MAXSIZE];
         IDDATATYPE iddatatype;               // тип данных
         IDTYPE     idtype;                   // тип идентификатора
